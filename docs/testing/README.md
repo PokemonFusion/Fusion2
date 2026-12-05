@@ -67,6 +67,7 @@ by system. Existing report and receipt paths remain stable.
 
 ## Adventure, world content, gyms, and training
 
+- [November Adventure acceptance](november-adventure-2026-12-05.md)
 - [adventure-manual-acceptance](adventure-manual-acceptance.md)
 - [leader-crest-2026-10-21](leader-crest-2026-10-21.md) - [JSON receipt](leader-crest-2026-10-21.json)
 - [october-gyms-2026-10-23](october-gyms-2026-10-23.md) - [JSON receipt](october-gyms-2026-10-23.json)

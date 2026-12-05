@@ -21,6 +21,10 @@ class AdventurePrivacyCases(unittest.TestCase):
         self.hall = ObjectDB.objects.create(db_key="Privacy Hall " + suffix,
                                             db_typeclass_path="typeclasses.rooms.FusionRoom")
         self.hall.db.adventure_hall = True
+        board = ObjectDB.objects.create(db_key="Privacy case board", db_location=self.hall,
+                                        db_typeclass_path="typeclasses.objects.Object")
+        board.db.adventure_offers = {"alpha_meadow": 1}
+        self.hall.db.adventure_board = board
         self.rooms = [ObjectDB.objects.create(db_key="Privacy Instance " + suffix + str(i),
                      db_typeclass_path="typeclasses.rooms.FusionRoom") for i in range(2)]
         for room in self.rooms:
@@ -166,7 +170,7 @@ class AdventurePrivacyCases(unittest.TestCase):
         """An exception after session insertion leaves neither a run nor a room claim."""
         from pokemon.adventures import progress
 
-        with patch.object(progress, "safe_ensure_participation", side_effect=RuntimeError("fixture creation failure")):
+        with patch.object(progress, "ensure_participation", side_effect=RuntimeError("fixture creation failure")):
             with self.assertRaisesRegex(RuntimeError, "fixture creation failure"):
                 sessions.start_session(self.players[0], "alpha_meadow")
         self.assertFalse(AdventureSession.objects.filter(leader=self.players[0]).exists())
@@ -237,10 +241,13 @@ class AdventurePrivacyCases(unittest.TestCase):
         for action in ("abort", "return"):
             with self.subTest(action=action):
                 session = self.start()
-                before = list(AdventureSession.objects.filter(pk=session.pk).values())
+                before = AdventureSession.objects.filter(pk=session.pk).values().get()
                 with patch.object(self.players[0], "move_to", return_value=False):
                     self.staff_command(action, session)
-                self.assertEqual(list(AdventureSession.objects.filter(pk=session.pk).values()), before)
+                after = AdventureSession.objects.filter(pk=session.pk).values().get()
+                self.assertEqual(after["metadata"].pop("return_pending"), "abandoned")
+                self.assertGreaterEqual(after.pop("updated_at"), before.pop("updated_at"))
+                self.assertEqual(after, before)
                 self.assertEqual(self.players[0].location.pk, self.rooms[0].pk)
                 self.assertEqual(self.players[0].db.adventure_session_id, session.pk)
                 self.assertEqual(self.rooms[0].db.adventure_session_id, session.pk)

@@ -732,13 +732,14 @@ rooms may have highlighted shortcut letters in their exit names.
 
 +hunt             Attempt to find a wild Pokemon in the current room.
 +hunt/leave       Leave a hunting instance if you are inside one.
-+adventure/list   List compact adventure instances available from Adventure Hall.
-+adventure/start  Start a solo adventure from Adventure Hall.
++adventure/board  Browse posted missions in Adventure Hall.
++adventure/take   Take a posted solo mission and enter its private instance.
++adventure/status Review your run and any first-clear reward recovery.
 +adventure/choose Choose an authored route when the Adventure display offers one.
 +adventure/retry  Retry a saved encounter result after a temporary failure.
 +adventure/claim  Claim unpaid completion rewards, including after leaving a run.
 +adventure/look   Redisplay your virtual location, exits, actions, and objectives.
-+adventure/leave  Leave your active adventure.
++adventure/leave  Return to the Hall, or retry an interrupted return.
 
 If a wild Pokemon appears, the game moves you into battle. From there, use
 battle commands such as +attack, +switch, +item, or +flee.
@@ -1038,8 +1039,14 @@ Use +vend <machine name> 1 at a dispenser; one request may give a bundle.
 +inventory shows owned copies. +itemdex descriptions do not prove shop stock.
 
 The authored Alpha Meadow Survey gives a Potion on your first completion.
-Use +adventure/list and +adventure/info alpha_meadow to inspect the route.
-Use +adventure/claim for a pending completed reward; repeats do not farm it.
+In Adventure Hall, use +adventure/board and +adventure/info alpha_meadow to
+inspect the route. Use +adventure/take alpha_meadow to enter. On the flood
+survey, head north to the fork. The pond to the east has a clue. Search the
+Old Tree north of the fork, then take your notes south to the entrance.
+At the fork, +adventure/choose wild approaches a catchable Rattata and
++adventure/choose trainer challenges Mina. Both battles are optional.
+Use +adventure/leave to return or retry a blocked return. Use +adventure/claim
+for an unpaid first clear. Replays are immediate and give no extra Potion.
 The alpha build recipe includes Rare Candy vending, but a recipe does not
 guarantee that its dispenser exists in the current world.
 

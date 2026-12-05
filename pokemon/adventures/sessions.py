@@ -6,14 +6,18 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
+from functools import wraps
+import logging
 from typing import Any, Iterable
 
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.utils import timezone
 
 from .constants import (
+    ADVENTURE_BOARD_ATTR,
     ADVENTURE_HALL_ATTR,
     ADVENTURE_INSTANCE_ATTR,
+    ADVENTURE_OFFERS_ATTR,
     ADVENTURE_SESSION_ATTR,
     DEFAULT_SESSION_MINUTES,
     STATE_ABANDONED,
@@ -25,7 +29,9 @@ from .interlocks import inspect_adventure_battle, room_battle_ids
 from .templates import (
     AdventureObjective,
     AdventureTemplate,
+    get_session_template,
     get_template,
+    get_template_revision,
     initial_objective_progress,
     validate_template,
 )
@@ -39,6 +45,14 @@ class AdventureActionResult:
     message: str
     session: Any | None = None
     data: Any | None = None
+
+
+class AdmissionError(Exception):
+    """Roll back a take when the character could not enter."""
+
+
+class ReturnMovementError(Exception):
+    """Roll back an incomplete physical return while retaining its intent."""
 
 
 def _session_model():
@@ -91,7 +105,7 @@ def _del_db_attr(obj: Any, attr: str) -> None:
 
 def _del_db_attr_if_points_to(obj: Any, attr: str, session_id: Any) -> None:
     if _ids_match(_db_attr(obj, attr), session_id):
-        _del_db_attr(obj, attr)
+        delattr(obj.db, attr)
 
 
 def _object_id(obj: Any) -> Any:
@@ -187,10 +201,12 @@ def _is_active_session(session: Any) -> bool:
         return False
     if getattr(session, "completed_at", None) is not None:
         return False
+    if (getattr(session, "metadata", None) or {}).get("return_pending"):
+        return False
     if _is_expired(session):
         if expire_session(session):
             return False
-    return True
+    return not (getattr(session, "metadata", None) or {}).get("return_pending")
 
 
 def _is_current_session(session: Any, *, allow_completed: bool = False) -> bool:
@@ -198,7 +214,8 @@ def _is_current_session(session: Any, *, allow_completed: bool = False) -> bool:
         return False
     if _is_active_session(session):
         return True
-    return allow_completed and getattr(session, "state", None) == STATE_COMPLETED
+    return allow_completed and (getattr(session, "state", None) == STATE_COMPLETED
+                                or bool((getattr(session, "metadata", None) or {}).get("return_pending")))
 
 
 def _session_belongs_to_player(session: Any, player: Any) -> bool:
@@ -229,7 +246,7 @@ def _player_pointer_session(player: Any, *, allow_completed: bool = False) -> tu
         return None, True, False
     if _is_current_session(session, allow_completed=allow_completed):
         return session, True, getattr(session, "state", None) == STATE_COMPLETED
-    if getattr(session, "state", None) == STATE_COMPLETED:
+    if getattr(session, "state", None) == STATE_COMPLETED or (getattr(session, "metadata", None) or {}).get("return_pending"):
         return None, True, True
 
     _del_db_attr(player, ADVENTURE_SESSION_ATTR)
@@ -298,16 +315,6 @@ def _as_bool(value: Any) -> bool:
     return bool(value)
 
 
-def _room_exits(room: Any) -> list[Any]:
-    contents_get = getattr(room, "contents_get", None)
-    if callable(contents_get):
-        try:
-            return list(contents_get(content_type="exit"))
-        except Exception:
-            return []
-    return [obj for obj in getattr(room, "contents", []) if getattr(obj, "destination", None)]
-
-
 def _resolve_room_refs(raw_refs: Any) -> list[Any]:
     if not raw_refs:
         return []
@@ -326,14 +333,7 @@ def _resolve_room_refs(raw_refs: Any) -> list[Any]:
 def find_instance_rooms(hall: Any) -> list[Any]:
     """Find candidate Adventure instance rooms for ``hall``."""
 
-    candidates: list[Any] = []
-    candidates.extend(_resolve_room_refs(_db_attr(hall, "adventure_instance_rooms")))
-    for exit_obj in _room_exits(hall):
-        destination = getattr(exit_obj, "destination", None)
-        if destination is not None:
-            candidates.append(destination)
-    candidates.extend(_search_object("Adventure Instance Room #1"))
-    candidates.extend(_search_object("Adventure Instance Room 1"))
+    candidates = _resolve_room_refs(_db_attr(hall, "adventure_instance_rooms"))
 
     seen: set[str] = set()
     rooms: list[Any] = []
@@ -433,7 +433,7 @@ def _completion_reward_message(session: Any) -> str:
 def update_location_objectives(session: Any) -> bool:
     """Apply objectives caused by the session's current virtual node."""
 
-    template = get_template(getattr(session, "template_key", ""))
+    template = get_session_template(session)
     if template is None:
         return False
     progress = dict(getattr(session, "objective_progress", None) or {})
@@ -455,8 +455,33 @@ def update_location_objectives(session: Any) -> bool:
     return changed
 
 
+def board_offers(hall: Any) -> list[AdventureTemplate]:
+    """Read published revisions from the mission board in this Hall."""
+
+    if not _as_bool(_db_attr(hall, ADVENTURE_HALL_ATTR, False)):
+        return []
+    board = _db_attr(hall, ADVENTURE_BOARD_ATTR)
+    if not _ids_match(_object_id(getattr(board, "location", None)), _object_id(hall)):
+        return []
+    offers = _db_attr(board, ADVENTURE_OFFERS_ATTR, {})
+    if not isinstance(offers, Mapping):
+        return []
+    return [
+        template for key, version in offers.items()
+        if type(version) is int
+        and (template := get_template_revision(key, version)) is not None
+        and template.status == "active"
+    ]
+
+
+def _offered_template(hall: Any, requested: AdventureTemplate) -> AdventureTemplate | None:
+    """Match a mission's stable key against the current board offers."""
+
+    return next((template for template in board_offers(hall) if template.key == requested.key), None)
+
+
 def start_session(player: Any, template_key: str) -> AdventureActionResult:
-    """Start a solo Adventure for ``player``."""
+    """Take a mission and enter in one transaction with its participation receipt."""
 
     gate = inspect_adventure_battle(player)
     if gate.active_battle or gate.pending_result:
@@ -467,19 +492,19 @@ def start_session(player: Any, template_key: str) -> AdventureActionResult:
     template = get_template(template_key)
     if template is None:
         return AdventureActionResult(False, "No adventure by that name was found.")
-    errors = validate_template(template)
-    if errors:
-        return AdventureActionResult(False, "Adventure template is not valid: " + "; ".join(errors))
-
     hall = getattr(player, "location", None)
     if not hall or not _as_bool(_db_attr(hall, ADVENTURE_HALL_ATTR, False)):
         return AdventureActionResult(False, "You need to start adventures from the Adventure Hall.")
+    _refresh_board(hall)
+    if _offered_template(hall, template) is None:
+        return AdventureActionResult(False, "That mission is unavailable at this board. Use +adventure/board for current offers.")
 
     for room in sorted(find_instance_rooms(hall), key=lambda candidate: _object_id(candidate)):
         try:
             with transaction.atomic():
                 _lock_object(room)
                 _lock_object(player)
+                _lock_object(hall)
                 if get_current_session_for_player(player):
                     return AdventureActionResult(False, "You are already in an adventure.")
                 gate = inspect_adventure_battle(player)
@@ -487,11 +512,36 @@ def start_session(player: Any, template_key: str) -> AdventureActionResult:
                     return AdventureActionResult(False, gate.message)
                 if not _ids_match(_object_id(getattr(player, "location", None)), _object_id(hall)):
                     return AdventureActionResult(False, "You need to start adventures from the Adventure Hall.")
-                if room_is_available(room):
-                    return _create_reserved_session(player, hall, room, template)
+                _refresh_board(hall)
+                offered = _offered_template(hall, template)
+                if offered is None:
+                    return AdventureActionResult(False, "That mission is unavailable at this board. Use +adventure/board for current offers.")
+                errors = validate_template(offered)
+                if errors:
+                    return AdventureActionResult(False, "Adventure template is not valid: " + "; ".join(errors))
+                if room in find_instance_rooms(hall) and room_is_available(room):
+                    return _create_reserved_session(player, hall, room, offered)
+        except AdmissionError:
+            _restore_admission_cache(player, room, hall)
+            return AdventureActionResult(False, "The adventure room could not be entered. Use +adventure/take to try again.")
         except IntegrityError:
+            _restore_admission_cache(player, room, hall)
             return AdventureActionResult(False, "An adventure reservation changed. Please try again.")
+        except DatabaseError:
+            _restore_admission_cache(player, room, hall)
+            raise
     return AdventureActionResult(False, "No adventure instance rooms are available right now. Please try again shortly.")
+
+
+def _refresh_board(hall: Any) -> None:
+    """Refresh cached offers after acquiring the installation's Hall lock."""
+
+    attributes = getattr(hall, "attributes", None)
+    if attributes is not None:
+        attributes.reset_cache()
+    board = _db_attr(hall, ADVENTURE_BOARD_ATTR)
+    if getattr(board, "attributes", None) is not None:
+        board.attributes.reset_cache()
 
 
 def _create_reserved_session(player: Any, hall: Any, instance_room: Any,
@@ -509,22 +559,24 @@ def _create_reserved_session(player: Any, hall: Any, instance_room: Any,
         objective_progress=initial_objective_progress(template),
         started_at=now,
         expires_at=now + timedelta(minutes=DEFAULT_SESSION_MINUTES),
-        metadata={},
+        metadata={"template_version": template.version},
         holds_instance=True,
     )
 
-    from .progress import safe_ensure_participation
+    from .progress import ensure_participation
 
-    safe_ensure_participation(session, player)
+    ensure_participation(session, player)
 
     _set_db_attr(player, ADVENTURE_SESSION_ATTR, getattr(session, "pk", getattr(session, "id", None)))
     _set_db_attr(instance_room, ADVENTURE_SESSION_ATTR, getattr(session, "pk", getattr(session, "id", None)))
     move_to = getattr(player, "move_to", None)
-    if callable(move_to):
-        moved = move_to(instance_room, quiet=True)
-        if moved is False:
-            leave_session(player, session=session, reason=STATE_ABANDONED, move_player=False)
-            return AdventureActionResult(False, "The adventure room could not be entered.")
+    try:
+        entered = callable(move_to) and move_to(instance_room, quiet=True)
+    except Exception as error:
+        logging.getLogger(__name__).exception("Adventure %s entry move failed", _session_id(session))
+        raise AdmissionError from error
+    if not entered or not _session_uses_room(session, getattr(player, "location", None)):
+        raise AdmissionError
 
     return AdventureActionResult(
         True,
@@ -533,16 +585,56 @@ def _create_reserved_session(player: Any, hall: Any, instance_room: Any,
     )
 
 
-def choose_session_route(player: Any, choice_key: str) -> AdventureActionResult:
+def _restore_admission_cache(player: Any, room: Any, hall: Any) -> None:
+    """Discard cached markers and movement rolled back by the database."""
+
+    if hasattr(player, "refresh_from_db"):
+        # Evennia's identity map can resolve a model refresh to the same
+        # rolled-back Python instance. Fetch the scalar FK directly instead.
+        from evennia.objects.models import ObjectDB
+
+        player.db_location_id = ObjectDB.objects.values_list("db_location_id", flat=True).get(pk=player.pk)
+    for obj in (player, room):
+        if getattr(obj, "attributes", None) is not None:
+            obj.attributes.reset_cache()
+    for location in (hall, room):
+        if getattr(location, "contents_cache", None) is not None:
+            location.contents_cache.init()
+
+
+def _locked_run(player, session):
+    """Refresh the reserved run while holding the room and character locks."""
+    if session.instance_room is not None:
+        _lock_object(session.instance_room)
+    _lock_object(player)
+    return get_session_by_id(_session_id(session), for_update=True)
+
+
+def _active_action(action):
+    """Serialize objective and route writes with terminal return intents."""
+    @wraps(action)
+    def run(player, *args, **kwargs):
+        session = get_current_session_for_player(player)
+        if session:
+            with transaction.atomic():
+                current = _locked_run(player, session)
+                if current and current.holds_instance:
+                    if (current.metadata or {}).get("return_pending"):
+                        return AdventureActionResult(False, "Your return is pending. Use +adventure/leave.", current)
+                    if current.state == STATE_ACTIVE:
+                        return action(player, current, *args, **kwargs)
+        return AdventureActionResult(False, "You are not in an adventure.")
+    return run
+
+
+@_active_action
+def choose_session_route(player: Any, session: Any, choice_key: str) -> AdventureActionResult:
     """Lock an authored route choice and return its encounter definition."""
 
-    session = get_active_session_for_player(player)
-    if session is None:
-        return AdventureActionResult(False, "You are not in an adventure.")
     gate = inspect_adventure_battle(player, session)
     if gate.blocks_route_retry:
         return AdventureActionResult(False, gate.message, session=session)
-    template = get_template(getattr(session, "template_key", ""))
+    template = get_session_template(session)
     node = template.nodes.get(getattr(session, "current_node", "")) if template else None
     if node is None:
         return AdventureActionResult(False, "This adventure location is missing.", session=session)
@@ -682,17 +774,15 @@ def resolve_encounter_result(session_id: Any, player: Any, result: str) -> Adven
     )
 
 
-def move_session(player: Any, direction: str) -> AdventureActionResult:
+@_active_action
+def move_session(player: Any, session: Any, direction: str) -> AdventureActionResult:
     """Move the player's active Adventure session in a virtual direction."""
 
     normalized = _normalize_direction(direction)
-    session = get_active_session_for_player(player)
-    if session is None:
-        return AdventureActionResult(False, "You are not in an adventure.")
     gate = inspect_adventure_battle(player, session)
     if gate.blocked:
         return AdventureActionResult(False, gate.message, session=session)
-    template = get_template(getattr(session, "template_key", ""))
+    template = get_session_template(session)
     if template is None:
         return AdventureActionResult(False, "This adventure template is missing.", session=session)
     node = template.nodes.get(getattr(session, "current_node", ""))
@@ -722,16 +812,14 @@ def move_session(player: Any, direction: str) -> AdventureActionResult:
     return AdventureActionResult(True, message, session=session)
 
 
-def search_session(player: Any) -> AdventureActionResult:
+@_active_action
+def search_session(player: Any, session: Any) -> AdventureActionResult:
     """Resolve a search action in the player's current Adventure node."""
 
-    session = get_active_session_for_player(player)
-    if session is None:
-        return AdventureActionResult(False, "You are not in an adventure.")
     gate = inspect_adventure_battle(player, session)
     if gate.blocked:
         return AdventureActionResult(False, gate.message, session=session)
-    template = get_template(getattr(session, "template_key", ""))
+    template = get_session_template(session)
     if template is None:
         return AdventureActionResult(False, "This adventure template is missing.", session=session)
     node = template.nodes.get(getattr(session, "current_node", ""))
@@ -769,61 +857,100 @@ def leave_session(
 ) -> AdventureActionResult:
     """Leave and clean up the player's active Adventure session."""
 
-    session = session or get_current_session_for_player(player)
+    if session is None:
+        session = _query_first(_session_model().objects.filter(leader_id=_object_id(player), holds_instance=True))
     if session is None:
         return AdventureActionResult(False, "You are not in an adventure.")
 
     if not _session_belongs_to_player(session, player):
         return AdventureActionResult(False, "This adventure belongs to another character.")
-    with transaction.atomic():
-        room = getattr(session, "instance_room", None)
-        if room is not None:
-            _lock_object(room)
-        _lock_object(player)
-        current = get_session_by_id(_session_id(session), for_update=True)
-        if current is None or not getattr(current, "holds_instance", True):
-            return AdventureActionResult(False, "This adventure has already been released.")
-        return _leave_reserved_session(player, current, reason=reason, move_player=move_player,
-                                       return_location=return_location)
+    room = session.instance_room
+    destination = None
+    current = session
+    try:
+        with transaction.atomic():
+            current = _locked_run(player, session)
+            if current is None or not current.holds_instance:
+                return AdventureActionResult(False, "This adventure has already been released.", session)
+            gate = inspect_adventure_battle(player, current)
+            if gate.blocked:
+                return AdventureActionResult(False, gate.message, current)
+            metadata = dict(current.metadata or {})
+            if not metadata.get("return_pending"):
+                outcome = STATE_EXPIRED if _is_expired(current) else reason
+                metadata["return_pending"] = STATE_COMPLETED if current.state == STATE_COMPLETED else outcome
+                current.metadata = metadata
+                _save_session(current, fields=("metadata", "updated_at"))
+
+        with transaction.atomic():
+            current = _locked_run(player, session)
+            if current is None or not current.holds_instance:
+                return AdventureActionResult(False, "This adventure has already been released.", session)
+            gate = inspect_adventure_battle(player, current)
+            if gate.blocked:
+                return AdventureActionResult(False, gate.message, current)
+            destination = _return_destination(player, current, return_location)
+            result = _leave_reserved_session(player, current, move_player, destination)
+    except (ReturnMovementError, DatabaseError):
+        _restore_admission_cache(player, room, destination)
+        return AdventureActionResult(False, "Your Adventure return was blocked. "
+                                     "Your room is reserved. Use +adventure/leave to retry.", current or session)
+    if result.ok:
+        from .cmdsets import detach_movement_cmdset
+
+        detach_movement_cmdset(player)
+    return result
 
 
-def _leave_reserved_session(player: Any, session: Any, *, reason: str,
-                            move_player: bool, return_location: Any | None = None) -> AdventureActionResult:
-    """Return the owner before releasing only this locked run's occupancy."""
-    gate = inspect_adventure_battle(player, session)
-    if gate.blocked:
-        return AdventureActionResult(False, gate.message, session=session)
+def _return_destination(player, session, override):
+    """Prefer the original Hall, then the character home and world default home."""
+    def usable(room):
+        return (_object_id(room) is not None and not _session_uses_room(session, room)
+                and not _as_bool(_db_attr(room, ADVENTURE_INSTANCE_ATTR))
+                and "room" in getattr(room, "_content_types", ("room",)))
 
-    template = get_template(getattr(session, "template_key", ""))
-    session_name = template.name if template else getattr(session, "template_key", "Adventure")
-    instance_room = getattr(session, "instance_room", None)
-    return_location = return_location or getattr(session, "return_location", None)
+    for room in (override, session.return_location, getattr(player, "home", None)):
+        if usable(room):
+            return room
+    from django.conf import settings
 
-    if move_player and return_location is not None:
-        move_to = getattr(player, "move_to", None)
-        if callable(move_to) and getattr(player, "location", None) is not return_location:
-            if move_to(return_location, quiet=True) is False:
-                return AdventureActionResult(False, "The adventure return movement was blocked.", session=session)
+    return next((room for room in _search_object(settings.DEFAULT_HOME) if usable(room)), None)
 
-    if not move_player and _ids_match(_object_id(getattr(player, "location", None)), _object_id(instance_room)):
+
+def _leave_reserved_session(player, session, move_player, destination):
+    """Commit physical return (or the offline login destination) and release together."""
+    instance_room = session.instance_room
+    location = getattr(player, "location", None)
+    if not move_player and _session_uses_room(session, location):
         return AdventureActionResult(False, "The adventure room is still occupied.", session=session)
-    if move_player and _ids_match(_object_id(getattr(player, "location", None)), _object_id(instance_room)):
-        return AdventureActionResult(False, "The adventure return location is unavailable.", session=session)
+    if move_player:
+        if destination is None:
+            raise ReturnMovementError
+        if location is None:
+            _set_db_attr(player, "prelogout_location", destination)
+        elif not _ids_match(_object_id(location), _object_id(destination)):
+            try:
+                moved = player.move_to(destination, quiet=True)
+            except Exception as error:
+                logging.getLogger(__name__).exception("Adventure %s return move failed", _session_id(session))
+                raise ReturnMovementError from error
+            if not moved or not _ids_match(_object_id(player.location), _object_id(destination)):
+                raise ReturnMovementError
     _del_db_attr_if_points_to(player, ADVENTURE_SESSION_ATTR, _session_id(session))
-    if instance_room is not None and _ids_match(
-        _db_attr(instance_room, ADVENTURE_SESSION_ATTR),
-        _session_id(session),
-    ):
-        _del_db_attr(instance_room, ADVENTURE_SESSION_ATTR)
+    _del_db_attr_if_points_to(instance_room, ADVENTURE_SESSION_ATTR, _session_id(session))
 
-    completed = getattr(session, "state", None) == STATE_COMPLETED
-    if not completed:
-        session.state = reason
+    metadata = dict(session.metadata)
+    session.state = metadata.pop("return_pending")
+    session.metadata = metadata
     session.holds_instance = False
-    _save_session(session, fields=("state", "holds_instance", "updated_at"))
+    _save_session(session, fields=("state", "metadata", "holds_instance", "updated_at"))
 
-    if completed:
+    template = get_session_template(session)
+    session_name = template.name if template else session.template_key
+    if session.state == STATE_COMPLETED:
         return AdventureActionResult(True, f"You complete {session_name} and return.", session=session)
+    if session.state == STATE_EXPIRED:
+        return AdventureActionResult(True, f"{session_name} expired. You return without a clear reward.", session)
     return AdventureActionResult(True, f"You leave {session_name}.", session=session)
 
 
@@ -833,12 +960,14 @@ def expire_session(session: Any) -> bool:
     leader = getattr(session, "leader", None)
     if leader is None:
         return False
-    inside = _ids_match(_object_id(getattr(leader, "location", None)),
-                        _object_id(getattr(session, "instance_room", None)))
-    result = leave_session(leader, session=session, reason=STATE_EXPIRED, move_player=inside)
+    result = leave_session(leader, session=session, reason=STATE_EXPIRED)
+    if result.session is not None:
+        session.metadata = result.session.metadata
     if result.ok:
         session.state = result.session.state
         session.holds_instance = result.session.holds_instance
+        if callable(getattr(leader, "msg", None)):
+            leader.msg(result.message)
     return result.ok
 
 
@@ -924,6 +1053,11 @@ def sync_player_to_active_session(player: Any) -> Any | None:
     session = get_current_session_for_player(player)
     if session is None:
         return None
+    if (session.metadata or {}).get("return_pending"):
+        result = leave_session(player, session=session)
+        if callable(getattr(player, "msg", None)):
+            player.msg(result.message)
+        return None if result.ok else session
     instance_room = getattr(session, "instance_room", None)
     if instance_room is not None:
         session_id = _session_id(session)

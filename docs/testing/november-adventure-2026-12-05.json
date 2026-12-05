@@ -1,0 +1,601 @@
+{
+  "status": "passed",
+  "events": [
+    {
+      "character": "surveyor",
+      "command": "connect <fixture credentials>",
+      "output": "(login response omitted)"
+    },
+    {
+      "character": "surveyor",
+      "command": "goic AdventurePlayercc26a74d",
+      "output": "You become AdventurePlayercc26a74d.\n\nPublic Square\n\nThis is a room.\n\n---- Exits -------------------------------------------------------------------\nadventures\n\n---- Items -------------------------------------------------------------------\nNone\n\n---- Players -----------------------------------------------------------------\nAdventurePlayercc26a74d"
+    },
+    {
+      "character": "surveyor",
+      "command": "look",
+      "output": "Public Square\n\nThis is a room.\n\n---- Exits -------------------------------------------------------------------\nadventures\n\n---- Items -------------------------------------------------------------------\nNone\n\n---- Players -----------------------------------------------------------------\nAdventurePlayercc26a74d"
+    },
+    {
+      "character": "second account",
+      "command": "connect <fixture credentials>",
+      "output": "(login response omitted)"
+    },
+    {
+      "character": "second account",
+      "command": "goic AdventurePlayerab4c516e",
+      "output": "You become AdventurePlayerab4c516e.\n\nAdventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e"
+    },
+    {
+      "character": "second account",
+      "command": "look",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e"
+    },
+    {
+      "character": "surveyor",
+      "command": "adventures",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayercc26a74d"
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/board",
+      "output": "Adventure Mission Board\n  alpha_meadow - Alpha Meadow Survey (hunt/tutorial)\nUse +adventure/info <mission> to inspect or +adventure/take <mission> to enter."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/info alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nLast night's flood washed out the meadow trail. Surveyor Mina needs to know whether small Pokemon have found dry ground. Check the tracks at the Old Tree and bring your field notes back to the entrance.\n\nCategory: hunt/tutorial\nRegion: Alpha\nBiome: meadow\nRecommended level: Any for the survey; level 5 or higher for the optional battles\nParty size: solo, max 1\n\nObjectives:\n  - Choose a route and resolve its encounter (optional).\n  - Reach the Old Tree.\n  - Search the Old Tree.\n  - Return to the Meadow Entrance.\n\nFirst clear: Potion x1 per character.\nReplay: no entry fee, cooldown or repeat clear reward. Explore, roleplay, or catch a wild Pokemon.\nEncounters are optional. Bring a usable Pokemon to battle.\nWin, loss, flee and capture all resolve the route. Encounters grant no EXP, EVs, Trainer XP, money or prize items.\nLeaving early or reaching the 120-minute expiry ends the run without a clear reward.\nUse +adventure/retry for a pending encounter result and +adventure/claim for an unpaid clear.\nPosted here. Use +adventure/take alpha_meadow to enter.\nYour first-clear reward is available on completion."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/take alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nStarted Alpha Meadow Survey.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "You move north to Tall Grass Path.\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ ?\n  E\n\nExits: east, north, south\nActions: choose <wild|trainer>, objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "east",
+      "output": "You move east to Small Pond.\nAlpha Meadow Survey\n------------------------\nSmall Pond\n\nGrass seeds cling to a willow above the pond's receding waterline. Search the bank for signs of where the Pokemon went.\n\nMap:\n  ?\n  . @\n  E\n\nExits: west\nActions: search, objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/search",
+      "output": "The burrow mouths are flooded, but tiny pawprints lead west to the fork and then uphill. The Old Tree stands on that rise.\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "west",
+      "output": "You move west to Tall Grass Path.\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ .\n  E\n\nExits: east, north, south\nActions: choose <wild|trainer>, objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/choose wild",
+      "output": "Route chosen: Follow the fresh tracks.\nBattle started!\nBattle ID: 1\nAdventurePlayercc26a74d has entered battle!\nThe Adventure encounter begins against Wild Rattata.\nPOKEMON FUSION 2\nTURN 1                                                             YOUR MOVE\n----------------------------------------------------------------------------\nFOE B1  Wild Rattata                                                    Lv 5\nHP [██████████] 100%\n\nYOU A1  Squirtle                                                       Lv 20\nHP [██████████] 47/47\nTeam: 1/1 ready\n----------------------------------------------------------------------------\nCHOOSE A MOVE               TYPE        CATEGORY    PP\n[A] Water Gun               WATER       Special     25/25\nUse +attack A B1, or +attack to choose.\nMove details: +movedex <move>\n----------------------------------------------------------------------------\nFight: +attack    Switch: +switch\nBag: +item <item>    Details: +status\nRun: +flee"
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "Finish your current battle before continuing your adventure. Use +adventure/retry if its cleanup was interrupted."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/search",
+      "output": "Finish your current battle before continuing your adventure. Use +adventure/retry if its cleanup was interrupted."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/start alpha_meadow",
+      "output": "Finish your current battle before continuing your adventure. Use +adventure/retry if its cleanup was interrupted."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/choose trainer",
+      "output": "Finish your current battle before choosing a route."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/leave",
+      "output": "Finish your current battle before continuing your adventure. Use +adventure/retry if its cleanup was interrupted."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/look",
+      "output": "Alpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ .\n  E\n\nExits: east, north, south\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/objectives",
+      "output": "Objectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "second account",
+      "command": "instance",
+      "output": "AdventurePlayercc26a74d arrives to Adventure Hall from Public Square.\nThis solo Adventure is private.\nYou cannot go there."
+    },
+    {
+      "character": "second account",
+      "command": "+watch AdventurePlayercc26a74d",
+      "output": "This solo Adventure is private."
+    },
+    {
+      "character": "second account",
+      "command": "+status @AdventurePlayercc26a74d",
+      "output": "Battle not found. Try +status list."
+    },
+    {
+      "character": "second account",
+      "command": "+adventure/start alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nStarted Alpha Meadow Survey.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "same-account sibling",
+      "command": "connect <fixture credentials>",
+      "output": "(login response omitted)"
+    },
+    {
+      "character": "same-account sibling",
+      "command": "goic AdventurePlayer13929e56",
+      "output": "You become AdventurePlayer13929e56.\n\nAdventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayer13929e56"
+    },
+    {
+      "character": "same-account sibling",
+      "command": "look",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayer13929e56"
+    },
+    {
+      "character": "same-account sibling",
+      "command": "instance",
+      "output": "This solo Adventure is private.\nYou cannot go there."
+    },
+    {
+      "character": "same-account sibling",
+      "command": "+watch AdventurePlayercc26a74d",
+      "output": "This solo Adventure is private."
+    },
+    {
+      "character": "same-account sibling",
+      "command": "+status @AdventurePlayercc26a74d",
+      "output": "Battle not found. Try +status list."
+    },
+    {
+      "character": "same-account sibling",
+      "command": "+adventure/take alpha_meadow",
+      "output": "No adventure instance rooms are available right now. Please try again shortly."
+    },
+    {
+      "character": "second account",
+      "command": "+adventure/leave",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayer13929e56   AdventurePlayerab4c516e\nYou leave Alpha Meadow Survey."
+    },
+    {
+      "character": "same-account sibling",
+      "command": "+adventure/start alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nStarted Alpha Meadow Survey.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "same-account sibling",
+      "command": "+adventure/leave",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayer13929e56\nYou leave Alpha Meadow Survey."
+    },
+    {
+      "character": "surveyor",
+      "command": "connect <fixture credentials>",
+      "output": "(login response omitted)"
+    },
+    {
+      "character": "surveyor",
+      "command": "goic AdventurePlayercc26a74d",
+      "output": "You become AdventurePlayercc26a74d.\n\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ .\n  E\n\nExits: east, north, south\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nYou are still in battle.\nPOKEMON FUSION 2\nTURN 1                                                             YOUR MOVE\n----------------------------------------------------------------------------\nFOE B1  Wild Rattata                                                    Lv 5\nHP [██████████] 100%\n\nYOU A1  Squirtle                                                       Lv 20\nHP [██████████] 47/47\nTeam: 1/1 ready\n----------------------------------------------------------------------------\nCHOOSE A MOVE               TYPE        CATEGORY    PP\n[A] Water Gun               WATER       Special     25/25\nUse +attack A B1, or +attack to choose.\nMove details: +movedex <move>\n----------------------------------------------------------------------------\nFight: +attack    Switch: +switch\nBag: +item <item>    Details: +status\nRun: +flee\n== Turn 1 =="
+    },
+    {
+      "character": "surveyor",
+      "command": "look",
+      "output": "Alpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ .\n  E\n\nExits: east, north, south\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+attack Water Gun",
+      "output": "A1 (Squirtle) prepares Water Gun → B1.\nLAST TURN\nRattata uses Quick Attack on Squirtle and deals light damage!\nSquirtle uses Water Gun on Rattata and deals EPIC damage!\n  Rattata fainted!\n  **AdventurePlayercc26a74d** won the battle!\nEncounter resolved (win). Continue the survey and return to the entrance.\nThe battle has ended."
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "You move north to Old Tree.\nAlpha Meadow Survey\n------------------------\nOld Tree\n\nThe Old Tree's exposed roots form a dry ledge above the silt. Something has carried grass seeds up here. Use +adventure/search to inspect the ledge.\n\nMap:\n  @\n  . .\n  E\n\nExits: south\nActions: search, objectives, leave\n\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/search",
+      "output": "You find fresh tracks beside a cache of dry seeds. The Rattata reached high ground. You sketch the prints for Mina. Go south twice to file your notes at the entrance.\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [x] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "south",
+      "output": "You move south to Tall Grass Path.\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  .\n  @ .\n  E\n\nExits: east, north, south\nActions: objectives, leave\n\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [x] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "south",
+      "output": "You move south to Meadow Entrance. Adventure complete. Use +adventure/leave to return. First-clear reward: Potion x1.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  .\n  . .\n  @\n\nExits: north\nActions: leave\n\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [x] Search the Old Tree.\n  [x] Return to the Meadow Entrance.\n\nAdventure complete. Use +adventure/leave to return."
+    },
+    {
+      "character": "surveyor",
+      "command": "+inventory",
+      "output": "Your Inventory:\nMaster Ball x1 - The best Ball with the ultimate performance. It will catch any wild Pokemon.\nPotion x1 - Restores 20 HP to one Pokemon."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/leave",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayercc26a74d\nYou complete Alpha Meadow Survey and return."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/claim",
+      "output": "No unclaimed Adventure rewards."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/claim",
+      "output": "No unclaimed Adventure rewards."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/start alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nStarted Alpha Meadow Survey.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "You move north to Tall Grass Path.\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ ?\n  E\n\nExits: east, north, south\nActions: choose <wild|trainer>, objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/choose trainer",
+      "output": "Route chosen: Answer the surveyor's challenge.\nBattle started!\nBattle ID: 2\nAdventurePlayercc26a74d has entered battle!\nThe Adventure encounter begins against Surveyor Mina.\nPOKEMON FUSION 2\nTURN 1                                                             YOUR MOVE\n----------------------------------------------------------------------------\nFOE B1  Pidgey                                                          Lv 5\nTrainer: Surveyor Mina\nHP [██████████] 100%\n\nYOU A1  Squirtle                                                       Lv 20\nHP [█████████░] 44/47\nTeam: 1/1 ready\n----------------------------------------------------------------------------\nCHOOSE A MOVE               TYPE        CATEGORY    PP\n[A] Water Gun               WATER       Special     24/25\nUse +attack A B1, or +attack to choose.\nMove details: +movedex <move>\n----------------------------------------------------------------------------\nFight: +attack    Switch: +switch\nBag: +item <item>    Details: +status"
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "Finish your current battle before continuing your adventure. Use +adventure/retry if its cleanup was interrupted."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/search",
+      "output": "Finish your current battle before continuing your adventure. Use +adventure/retry if its cleanup was interrupted."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/leave",
+      "output": "Finish your current battle before continuing your adventure. Use +adventure/retry if its cleanup was interrupted."
+    },
+    {
+      "character": "surveyor",
+      "command": "+concede yes",
+      "output": "Encounter resolved (loss). Continue the survey and return to the entrance.\nThe battle has ended.\nYou concede the battle."
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "You move north to Old Tree.\nAlpha Meadow Survey\n------------------------\nOld Tree\n\nThe Old Tree's exposed roots form a dry ledge above the silt. Something has carried grass seeds up here. Use +adventure/search to inspect the ledge.\n\nMap:\n  @\n  . ?\n  E\n\nExits: south\nActions: search, objectives, leave\n\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/search",
+      "output": "You find fresh tracks beside a cache of dry seeds. The Rattata reached high ground. You sketch the prints for Mina. Go south twice to file your notes at the entrance.\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [x] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "south",
+      "output": "You move south to Tall Grass Path.\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  .\n  @ ?\n  E\n\nExits: east, north, south\nActions: objectives, leave\n\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [x] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "south",
+      "output": "You move south to Meadow Entrance. Adventure complete. Use +adventure/leave to return.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  .\n  . ?\n  @\n\nExits: north\nActions: leave\n\nObjectives:\n  [x] Choose a route and resolve its encounter (optional).\n  [x] Reach the Old Tree.\n  [x] Search the Old Tree.\n  [x] Return to the Meadow Entrance.\n\nAdventure complete. Use +adventure/leave to return."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/leave",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayercc26a74d\nYou complete Alpha Meadow Survey and return."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/take alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nStarted Alpha Meadow Survey.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "You move north to Tall Grass Path.\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ ?\n  E\n\nExits: east, north, south\nActions: choose <wild|trainer>, objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/choose wild",
+      "output": "Route chosen: Follow the fresh tracks.\nBattle started!\nBattle ID: 3\nAdventurePlayercc26a74d has entered battle!\nThe Adventure encounter begins against Wild Rattata.\nPOKEMON FUSION 2\nTURN 1                                                             YOUR MOVE\n----------------------------------------------------------------------------\nFOE B1  Wild Rattata                                                    Lv 5\nHP [██████████] 100%\n\nYOU A1  Squirtle                                                       Lv 20\nHP [█████████░] 44/47\nTeam: 1/1 ready\n----------------------------------------------------------------------------\nCHOOSE A MOVE               TYPE        CATEGORY    PP\n[A] Water Gun               WATER       Special     24/25\nUse +attack A B1, or +attack to choose.\nMove details: +movedex <move>\n----------------------------------------------------------------------------\nFight: +attack    Switch: +switch\nBag: +item <item>    Details: +status\nRun: +flee"
+    },
+    {
+      "character": "surveyor",
+      "command": "+battle/item Master Ball",
+      "output": "A1 (Squirtle) prepares Master Ball → B1.\nLAST TURN\n  The ball shook!\n  The ball shook!\n  The ball shook!\n  The ball shook!\n  Gotcha! Rattata was caught!\n  **AdventurePlayercc26a74d** won the battle!\nEncounter resolved (capture). Continue the survey and return to the entrance.\nThe battle has ended.\n______________________________________________________________________________\n\nWould you like to give Rattata a nickname? (yes/no)\n______________________________________________________________________________\n\n yes                      \n no"
+    },
+    {
+      "character": "surveyor",
+      "command": "no",
+      "output": "Kept Rattata's name.\n__________________________\n\nNickname choices complete.\n__________________________"
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/leave",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayercc26a74d\nYou leave Alpha Meadow Survey."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/take alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nStarted Alpha Meadow Survey.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "north",
+      "output": "You move north to Tall Grass Path.\nAlpha Meadow Survey\n------------------------\nTall Grass Path\n\nMud cakes the grass to the east, where the pond spilled its banks. Small prints climb north toward the Old Tree. You can follow them north at once, choose wild to approach a Rattata, or choose trainer to practice with Mina and her Pidgey.\n\nMap:\n  ?\n  @ ?\n  E\n\nExits: east, north, south\nActions: choose <wild|trainer>, objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/choose wild",
+      "output": "Route chosen: Follow the fresh tracks.\nBattle started!\nBattle ID: 4\nAdventurePlayercc26a74d has entered battle!\nThe Adventure encounter begins against Wild Rattata.\nPOKEMON FUSION 2\nTURN 1                                                             YOUR MOVE\n----------------------------------------------------------------------------\nFOE B1  Wild Rattata                                                    Lv 5\nHP [██████████] 100%\n\nYOU A1  Squirtle                                                       Lv 20\nHP [█████████░] 44/47\nTeam: 2/2 ready\n----------------------------------------------------------------------------\nCHOOSE A MOVE               TYPE        CATEGORY    PP\n[A] Water Gun               WATER       Special     24/25\nUse +attack A B1, or +attack to choose.\nMove details: +movedex <move>\n----------------------------------------------------------------------------\nFight: +attack    Switch: +switch\nBag: +item <item>    Details: +status\nRun: +flee"
+    },
+    {
+      "character": "surveyor",
+      "command": "+flee",
+      "output": "A1 (Squirtle) prepares to flee.\nLAST TURN\n  AdventurePlayercc26a74d fled from the battle!\nEncounter resolved (flee). Continue the survey and return to the entrance.\nThe battle has ended."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/leave",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayercc26a74d\nYou leave Alpha Meadow Survey."
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/take alpha_meadow",
+      "output": "Alpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance.\nStarted Alpha Meadow Survey.\nAlpha Meadow Survey\n------------------------\nMeadow Entrance\n\nA strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field notebook here. Take the north path to the fork, then look for tracks beneath the Old Tree. Bring your notes back here.\n\nMap:\n  ?\n  ? ?\n  @\n\nExits: north\nActions: objectives, leave\n\nObjectives:\n  [ ] Choose a route and resolve its encounter (optional).\n  [ ] Reach the Old Tree.\n  [ ] Search the Old Tree.\n  [ ] Return to the Meadow Entrance."
+    },
+    {
+      "character": "surveyor",
+      "command": "connect <fixture credentials>",
+      "output": "(login response omitted)"
+    },
+    {
+      "character": "surveyor",
+      "command": "goic AdventurePlayercc26a74d",
+      "output": "You become AdventurePlayercc26a74d.\n\nAdventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayercc26a74d\nAlpha Meadow Survey expired. You return without a clear reward.\nAdventure Instance Room #1\n\nA private Adventure instance.\n\n---- Exits -------------------------------------------------------------------\nNone\n\n---- Items -------------------------------------------------------------------\nNone\n\n---- Players -----------------------------------------------------------------\nAdventurePlayercc26a74d"
+    },
+    {
+      "character": "surveyor",
+      "command": "look",
+      "output": "Adventure Hall\n\nA staging room for solo expeditions. An Adventure Mission Board hangs here.\n\nUse +adventure/board to browse posted missions.\n\n---- Exits -------------------------------------------------------------------\ninstance   back\n\n---- Items -------------------------------------------------------------------\nAdventure Mission Board\n\n---- Players -----------------------------------------------------------------\nAdventurePlayerab4c516e   AdventurePlayercc26a74d"
+    },
+    {
+      "character": "surveyor",
+      "command": "+adventure/board",
+      "output": "Adventure Mission Board\n  alpha_meadow - Alpha Meadow Survey (hunt/tutorial)\nUse +adventure/info <mission> to inspect or +adventure/take <mission> to enter."
+    }
+  ],
+  "checks": [
+    {
+      "name": "accounts and characters are ordinary Players",
+      "passed": true
+    },
+    {
+      "name": "public entrance and mission board are discoverable",
+      "passed": true
+    },
+    {
+      "name": "board lists Alpha Meadow",
+      "passed": true
+    },
+    {
+      "name": "mission info shows replay policy",
+      "passed": true
+    },
+    {
+      "name": "new take pins mission revision 2",
+      "passed": true
+    },
+    {
+      "name": "pond clue leads uphill to the Old Tree",
+      "passed": true
+    },
+    {
+      "name": "wild encounter launched through socket",
+      "passed": true
+    },
+    {
+      "name": "wild interlock: north",
+      "passed": true
+    },
+    {
+      "name": "wild interlock: +adventure/search",
+      "passed": true
+    },
+    {
+      "name": "wild interlock: +adventure/start alpha_meadow",
+      "passed": true
+    },
+    {
+      "name": "wild interlock: +adventure/choose trainer",
+      "passed": true
+    },
+    {
+      "name": "wild interlock: +adventure/leave",
+      "passed": true
+    },
+    {
+      "name": "outsider denied: instance",
+      "passed": true
+    },
+    {
+      "name": "outsider denied: +watch AdventurePlayercc26a74d",
+      "passed": true
+    },
+    {
+      "name": "outsider denied: +status @AdventurePlayercc26a74d",
+      "passed": true
+    },
+    {
+      "name": "two players own different rooms",
+      "passed": true
+    },
+    {
+      "name": "same-account outsider denied: instance",
+      "passed": true
+    },
+    {
+      "name": "same-account outsider denied: +watch AdventurePlayercc26a74d",
+      "passed": true
+    },
+    {
+      "name": "same-account outsider denied: +status @AdventurePlayercc26a74d",
+      "passed": true
+    },
+    {
+      "name": "full pool refuses a third run",
+      "passed": true
+    },
+    {
+      "name": "early leave releases the room without a Potion",
+      "passed": true
+    },
+    {
+      "name": "same-account characters own distinct runs",
+      "passed": true
+    },
+    {
+      "name": "reconnect retained original wild battle",
+      "passed": true
+    },
+    {
+      "name": "wild battle finished normally",
+      "passed": true
+    },
+    {
+      "name": "the surveyor sees the first-clear Potion on filing the notes",
+      "passed": true
+    },
+    {
+      "name": "the Potion is visible in ordinary inventory",
+      "passed": true
+    },
+    {
+      "name": "first run completed and returned to the Hall",
+      "passed": true
+    },
+    {
+      "name": "first clear paid exactly one Potion",
+      "passed": true
+    },
+    {
+      "name": "NPC encounter launched through socket",
+      "passed": true
+    },
+    {
+      "name": "NPC battle retained: north",
+      "passed": true
+    },
+    {
+      "name": "NPC battle retained: +adventure/search",
+      "passed": true
+    },
+    {
+      "name": "NPC battle retained: +adventure/leave",
+      "passed": true
+    },
+    {
+      "name": "NPC concession recorded original loss",
+      "passed": true
+    },
+    {
+      "name": "immediate replay completed and kept one Potion",
+      "passed": true
+    },
+    {
+      "name": "wild capture spends one ball and keeps one Rattata",
+      "passed": true
+    },
+    {
+      "name": "wild escape records flee and preserves the survey",
+      "passed": true
+    },
+    {
+      "name": "reconnect after expiry returns to Hall with normal board access",
+      "passed": true
+    },
+    {
+      "name": "all fixture reservations released",
+      "passed": true
+    },
+    {
+      "name": "fixture runtime logs contain no tracebacks",
+      "passed": true
+    }
+  ],
+  "schema": "pf2_recovery_test_3df8c07be96c45e594513f29498ed9f8",
+  "limits": [
+    "Disposable schema and task-owned Portal/Server; production model tables without migrations",
+    "Fixture-only characters, rooms and parties; no shared world or deployment proof",
+    "No clock patch, staff gameplay, or battle/result failure injection"
+  ],
+  "fixtures": {
+    "characters": [
+      3,
+      4,
+      5
+    ],
+    "accounts": [
+      2,
+      3
+    ],
+    "same_account_characters": [
+      3,
+      4
+    ],
+    "account_permissions": [
+      [
+        "player"
+      ],
+      [
+        "player"
+      ]
+    ],
+    "character_permissions": [
+      [
+        "player"
+      ],
+      [
+        "player"
+      ],
+      [
+        "player"
+      ]
+    ]
+  },
+  "source_sha256": {
+    "pokemon/adventures/sessions.py": "4e3a872e9cf06236c7e7e3602c3ffe1c62a7bed100ab5cf59e1a9bfc8c5759ee",
+    "pokemon/adventures/commands.py": "d6a3f765a0b33ed59411114feb8473e1ea6584ba8ff808433e279465c72b03b4",
+    "pokemon/adventures/content.py": "512f86c0c8bef9085c106038d5b22c6888a3fc7cd801309e1ecddb1d0ece4497",
+    "pokemon/adventures/templates.py": "0b466b208ffa07a4a0056ba64d51750461a422a90288513fb29c29f0b4a70ed3",
+    "pokemon/adventures/renderer.py": "2cc853dedcecaf589e3bd9b52407a473b83176b568a8410792ed2ce91975e771",
+    "pokemon/adventures/privacy.py": "93543fef37889a09ce789c3687adce1f8ca7331f439465d5ad4db454413cc168",
+    "pokemon/adventures/progress.py": "4bf82df229a2a5291c99e011a177a417799eea8c176df0237c46604836376b55",
+    "pokemon/adventures/interlocks.py": "76ef759f65fb277918aa10f05675719b1b6bd70acc9a093150abbc31dc54b730",
+    "pokemon/models/adventures.py": "97c9566e3079727bb585a6736bc1c2a8bda27c476e233c3773a3c67c5a6aa137",
+    "tests/integration/adventure_socket_cases.py": "74ba5716f516c7e4a1236ad8acc11af98615e559b5177e5dc6882a3555b1ded2"
+  },
+  "commit": "05c68122bcc839af81529eb44c3bc0afb1dd6c0b",
+  "tracked_changes": [],
+  "installation_version": 2,
+  "fixture_deadline_adjusted": 7,
+  "fixture_processes_stopped": true,
+  "schema_cleanup_called": true
+}

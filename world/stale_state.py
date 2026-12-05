@@ -309,7 +309,7 @@ def _cleanup_adventure_attr(obj: Any, now: datetime, counts: dict[str, int]) -> 
 		if (getattr(session, "state", None) == "completed"
 				and getattr(session, "holds_instance", False)):
 			return
-	if not _session_active(session, now):
+	if not _session_active(session, now) and _get_db(obj, ADVENTURE_SESSION_ATTR) == session_id:
 		if _del_db(obj, ADVENTURE_SESSION_ATTR):
 			counts["adventure_attrs"] += 1
 

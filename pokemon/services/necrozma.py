@@ -6,6 +6,7 @@ import json
 from uuid import UUID, uuid4
 
 from django.db import connection, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from pokemon.names import normalize_name
@@ -172,7 +173,14 @@ class NecrozmaService:
                 raise NecrozmaError("Missing or contradictory form-source PP history needs staff review; no refill was made.")
             if resource and (resource.policy_version != 1 or not 0 <= resource.current_pp <= PPCapacity.for_move(source).base + bonus):
                 raise NecrozmaError("Invalid saved form-source PP resource.")
+        # The same stats and placement can recur after a complete pair cycle.
+        # Source locks serialize commits, and completed receipts outlive the pair.
+        cycles = NecrozmaOperation.objects.filter(
+            Q(terms__host=str(host)) | Q(terms__companion=str(companion)),
+            action="combine", state="completed",
+        ).count()
         return ({"host": str(host), "companion": str(companion), "slot": slot, "source": source,
+                 "source_cycles": cycles,
                  "target": target, "lifecycle": str(lifecycle), "version": 1,
                  "snapshot": self._snapshot(sources, placements)}, sources, placements)
 

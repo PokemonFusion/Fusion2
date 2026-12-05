@@ -189,6 +189,19 @@ class RecoveryCases(unittest.TestCase):
         self.assertEqual(receipts.count(), 2)
         self.assertEqual(receipts.filter(reward_claimed_at__isnull=False).count(), 1)
 
+    def test_revision_two_replay_preserves_legacy_clear_missing_its_receipt(self):
+        """Recovery pays the original unversioned survey after the board is upgraded."""
+        first = self.completed_run()
+        replay = self.completed_run()
+        replay.metadata = {"template_version": 2}
+        replay.save(update_fields=["metadata"])
+        self.assertFalse(progress.finalize_completion(replay)[0])
+        self.assertEqual(self.trainer.get_item_quantity("Potion"), 0)
+        self.assertIn("Potion x1", progress.claim_completed_rewards(self.player))
+        self.assertEqual(AdventureParticipation.objects.get(session=first).reward_item, "Potion")
+        self.assertEqual(AdventureParticipation.objects.get(session=replay).reward_item, "")
+        self.assertEqual(self.trainer.get_item_quantity("Potion"), 1)
+
     def test_adventure_retry_after_write_and_marker_failures(self):
         """Failed item writes remain unpaid and overlapping recovery pays once."""
         run = self.completed_run()
