@@ -65,16 +65,14 @@ class AdventureContentCases(unittest.TestCase):
             instance_room=instance, return_location=hall, holds_instance=True,
         )
         hall.db.adventure_instance_rooms = [instance.dbref]
-        install = AdventureInstallation(self.host.pk)
+        install = AdventureInstallation(self.host.pk, AdventureContent(1, {"alpha_meadow": 1}))
         self.assertEqual(sum(action.startswith("Adopt") for action in install.install()), 4)
         self.assertEqual(install.objects["hall"].pk, hall.pk)
         self.assertEqual(install.objects["entrance"].pk, entrance.pk)
-        revised = replace(ALPHA_MEADOW, version=2, name="Revised Meadow Survey")
-        with patch.dict(revisions, {(revised.key, 2): revised}):
-            upgrade = AdventureInstallation(self.host.pk, AdventureContent(2, {revised.key: 2}))
-            self.assertEqual(sum(action.startswith("Update") for action in upgrade.install()), 5)
-            self.assertEqual(board_offers(hall), [revised])
-            self.assertEqual(get_session_template(active), ALPHA_MEADOW)
+        upgrade = AdventureInstallation(self.host.pk)
+        self.assertEqual(sum(action.startswith("Update") for action in upgrade.install()), 5)
+        self.assertEqual(board_offers(hall), [ALPHA_MEADOW])
+        self.assertEqual(get_session_template(active), ALPHA_MEADOW_V1)
         receipt.refresh_from_db()
         active.refresh_from_db()
         self.assertEqual((receipt.reward_item, receipt.reward_amount, receipt.reward_claimed_at), ("Potion", 1, None))
@@ -140,7 +138,6 @@ class AdventureContentCases(unittest.TestCase):
 if __name__ == "__main__":
     with IsolatedPostgres() as database:
         database.create_model_tables()
-        from dataclasses import replace
         from django.apps import apps
         from django.contrib.contenttypes.models import ContentType
         from django.core.management import call_command
@@ -149,7 +146,7 @@ if __name__ == "__main__":
         from evennia.utils.create import create_object
         from pokemon.adventures.content import AdventureContent, AdventureInstallation, EXIT, ROOM
         from pokemon.adventures.sessions import board_offers
-        from pokemon.adventures.templates import ALPHA_MEADOW, _REVISIONS as revisions, get_session_template
+        from pokemon.adventures.templates import ALPHA_MEADOW, ALPHA_MEADOW_V1, get_session_template
         from pokemon.models.adventures import AdventureParticipation, AdventureSession
 
         ContentType.objects.get_for_models(*apps.get_models(), for_concrete_models=False)

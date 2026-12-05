@@ -45,7 +45,7 @@ class AdventureContent:
                 raise ValueError(f"Mission {key} v{version}: {'; '.join(errors)}")
 
 
-CURRENT_CONTENT = AdventureContent(1, {"alpha_meadow": 1})
+CURRENT_CONTENT = AdventureContent(2, {"alpha_meadow": 2})
 
 
 @dataclass(frozen=True)

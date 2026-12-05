@@ -52,6 +52,8 @@ def render_session(session: Any) -> str:
     lines.append(f"Exits: {exits}")
     lines.append(f"Actions: {actions}")
     lines.extend(["", "Objectives:", render_objectives(session)])
+    if (getattr(session, "metadata", None) or {}).get("return_pending"):
+        lines.append("Your return is pending. Use +adventure/leave to finish returning.")
     if getattr(session, "state", None) == STATE_COMPLETED:
         lines.extend(["", "Adventure complete. Use +adventure/leave to return."])
         reward_message = dict(getattr(session, "metadata", None) or {}).get("reward_message")
@@ -139,6 +141,8 @@ def render_map(template: AdventureTemplate, session: Any) -> str:
 
 
 def _actions_for_node(node: Any, session: Any) -> str:
+    if (getattr(session, "metadata", None) or {}).get("return_pending"):
+        return "leave"
     actions = ["objectives", "leave"]
     if getattr(node, "search_text", "") or getattr(node, "search_objective", ""):
         actions.insert(0, "search")

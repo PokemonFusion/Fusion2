@@ -7,6 +7,7 @@ from datetime import timezone as dt_timezone
 from typing import Any
 
 from django.db import transaction
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .constants import STATE_COMPLETED
@@ -58,6 +59,17 @@ def _lock_player(player: Any) -> None:
     ObjectDB.objects.select_for_update().get(pk=player.pk)
 
 
+def _first_completed_run(session: Any) -> bool:
+    """Identify the historical first clear even if its receipt write was interrupted."""
+    from .sessions import _session_model
+
+    runs = _session_model().objects.filter(
+        leader=session.leader, template_key=session.template_key, state=STATE_COMPLETED,
+    )
+    earliest = runs.order_by(Coalesce("completed_at", "started_at"), "pk").values_list("pk", flat=True).first()
+    return earliest == session.pk
+
+
 def finalize_completion(session: Any) -> tuple[bool, str]:
     """Record completion and atomically grant an eligible first-clear item.
 
@@ -76,11 +88,11 @@ def finalize_completion(session: Any) -> tuple[bool, str]:
         participation = (
             _model().objects.select_for_update().get(session=session, player=player)
         )
-        first_clear = not _model().objects.filter(
+        other_rewards = _model().objects.filter(
             player=player,
             session__template_key=session.template_key,
-            completed_at__isnull=False,
-        ).exclude(pk=participation.pk).exists()
+        ).exclude(pk=participation.pk).exclude(reward_item="", reward_claimed_at__isnull=True)
+        first_clear = not participation.reward_item and not other_rewards.exists() and _first_completed_run(session)
 
         changed: list[str] = []
         if participation.completed_at is None:

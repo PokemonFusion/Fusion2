@@ -22,8 +22,10 @@ south
 +adventure/leave
 ```
 
-Reaching and searching the Old Tree, then returning to the entrance, completes
-the survey. The route encounter is optional until chosen. Bring a battle-ready
+In revision 2, Mina wants to know where the meadow's Rattata sheltered during
+the flood. From the fork, an optional trip east to the pond reveals the uphill
+tracks. Search beneath the Old Tree and bring the field notes south twice to
+the entrance to finish. The route encounter is optional until chosen. Bring a battle-ready
 party if you choose an encounter; once chosen, its result must resolve before
 completion, including after a failed result save.
 
@@ -71,6 +73,11 @@ Leaving before completion or expiring after two hours ends the run without
 a clear reward. A held battle or pending result must be resolved before
 the instance can be released.
 
+If your return is interrupted, `+adventure/status` shows the pending return.
+Use `+adventure/leave` again or reconnect. The run keeps its original outcome
+and reserved room while a return is pending. A completed run keeps its Potion
+entitlement. Once the return succeeds, normal room exits work again.
+
 If an encounter result cannot be saved, use `+adventure/retry`. This replays
 the recorded outcome without starting another encounter. The original result
 survives battle cleanup and reconnect; another route encounter is blocked
@@ -80,6 +87,8 @@ If a first-clear reward could not be delivered, use `+adventure/claim`.
 This checks only your character's completed runs and works after leaving an
 Adventure. Repeated claims do not grant extra items. An interrupted inventory
 write or claim marker is rolled back together so the reward can be retried.
+If a replay finishes before an older first clear has its participation receipt,
+the original clear keeps the entitlement. The claim command recovers that run.
 
 ## Builder Setup
 
@@ -116,8 +125,9 @@ adds no schema migration and assumes the existing Adventure schema, including
 `0060_adventure_occupancy`. The old `world/adventure_hall.ev` batch is retained
 as a reference for legacy adoption.
 
-New runs pin the mission revision posted at take time; earlier Alpha Meadow
-runs resolve to revision 1. Any later release must retain the published
+Installation release 2 posts Alpha Meadow revision 2. New runs pin the mission
+revision posted at take time. Earlier Alpha Meadow runs resolve to revision 1,
+and both revisions share the character's first-clear history. Any later release must retain the published
 revisions referenced by active runs and unpaid rewards. Use a new release
 number with the approved offer manifest for a forward correction. For a
 full rollback of an applied world change, use the verified pre-install backup
@@ -165,9 +175,12 @@ unpaid first-clear rewards remain available without reserving the room.
 
 Starts, returns and encounter-result writes acquire locks in battle order:
 instance room, character, then session. A failed entry releases only its own
-claim; a delayed leave/expiry cannot release a newer run. An expired owner still
-inside must return successfully before the room becomes reusable. Expiry of an
-owner already outside does not move that character. An unreserved room with a
+claim. A delayed leave or expiry cannot release a newer run. Leave and expiry
+first save the intended terminal outcome. A second transaction confirms physical
+return and releases the room. The destination is the original Hall, with the
+character's home and then the world default home as fallbacks. Private instances
+are ineligible. For an unpuppeted character in storage, expiry saves the next
+login location. An unreserved room with a
 character still physically inside is not offered as free capacity.
 
 The existing fixed room pool remains in use. A full pool produces a retryable

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Mapping
 
 
@@ -66,7 +66,7 @@ class AdventureTemplate:
     version: int = 1
 
 
-ALPHA_MEADOW = AdventureTemplate(
+ALPHA_MEADOW_V1 = AdventureTemplate(
     key="alpha_meadow",
     name="Alpha Meadow Survey",
     description=(
@@ -174,7 +174,44 @@ ALPHA_MEADOW = AdventureTemplate(
 
 # Keep published revisions here for stored runs and unpaid rewards. Add a new
 # revision instead of editing a published definition in place.
-_REVISIONS = {(ALPHA_MEADOW.key, ALPHA_MEADOW.version): ALPHA_MEADOW}
+ALPHA_MEADOW = replace(
+    ALPHA_MEADOW_V1,
+    version=2,
+    description=(
+        "Last night's flood washed out the meadow trail. Surveyor Mina needs to know "
+        "whether small Pokemon have found dry ground. Check the tracks at the Old Tree "
+        "and bring your field notes back to the entrance."
+    ),
+    recommended_level="Any for the survey; level 5 or higher for the optional battles",
+    nodes={
+        "entrance": replace(ALPHA_MEADOW_V1.nodes["entrance"], description=(
+            "A strip of red cloth on the gatepost marks last night's high water. "
+            "Mina has left a dry field notebook here. Take the north path to the fork, "
+            "then look for tracks beneath the Old Tree. Bring your notes back here."
+        )),
+        "tall_grass": replace(ALPHA_MEADOW_V1.nodes["tall_grass"], description=(
+            "Mud cakes the grass to the east, where the pond spilled its banks. "
+            "Small prints climb north toward the Old Tree. You can follow them north "
+            "at once, choose wild to approach a Rattata, or choose trainer to practice "
+            "with Mina and her Pidgey."
+        )),
+        "small_pond": replace(ALPHA_MEADOW_V1.nodes["small_pond"], description=(
+            "Grass seeds cling to a willow above the pond's receding waterline. "
+            "Search the bank for signs of where the Pokemon went."
+        ), search_text=(
+            "The burrow mouths are flooded, but tiny pawprints lead west to the fork "
+            "and then uphill. The Old Tree stands on that rise."
+        )),
+        "old_tree": replace(ALPHA_MEADOW_V1.nodes["old_tree"], description=(
+            "The Old Tree's exposed roots form a dry ledge above the silt. "
+            "Something has carried grass seeds up here. Use +adventure/search to inspect the ledge."
+        ), search_text=(
+            "You find fresh tracks beside a cache of dry seeds. The Rattata reached high ground. "
+            "You sketch the prints for Mina. Go south twice to file your notes at the entrance."
+        )),
+    },
+)
+_REVISIONS = {(mission.key, mission.version): mission for mission in (ALPHA_MEADOW_V1, ALPHA_MEADOW)}
 _TEMPLATES = {ALPHA_MEADOW.key: ALPHA_MEADOW}
 
 
@@ -221,7 +258,25 @@ def validate_template(template: AdventureTemplate) -> list[str]:
         errors.append("Template key is required.")
     if template.start_node not in template.nodes:
         errors.append(f"Start node '{template.start_node}' is missing.")
-    for node in template.nodes.values():
+    else:
+        reachable = set()
+        frontier = [template.start_node]
+        while frontier:
+            key = frontier.pop()
+            if key in reachable or key not in template.nodes:
+                continue
+            reachable.add(key)
+            frontier.extend(template.nodes[key].exits.values())
+        for key in sorted(template.nodes.keys() - reachable):
+            errors.append(f"Node '{key}' is unreachable from the start.")
+    objective_keys = {objective.key for objective in template.objectives}
+    if len(objective_keys) != len(template.objectives):
+        errors.append("Objective keys must be unique.")
+    for key, node in template.nodes.items():
+        if key != node.key:
+            errors.append(f"Node '{key}' declares a different key '{node.key}'.")
+        if node.search_objective and node.search_objective not in objective_keys:
+            errors.append(f"Node '{key}' names an unknown search objective '{node.search_objective}'.")
         if not node.key:
             errors.append("Node key is required.")
         for direction, target in node.exits.items():
@@ -248,6 +303,10 @@ def validate_template(template: AdventureTemplate) -> list[str]:
             errors.append(
                 f"Objective '{objective.key}' target node '{objective.target_node}' is missing."
             )
+        elif objective.type == "search":
+            node = template.nodes.get(objective.target_node)
+            if node is None or node.search_objective != objective.key:
+                errors.append(f"Search objective '{objective.key}' has no matching search at its target.")
     return errors
 
 

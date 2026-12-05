@@ -41,6 +41,7 @@ class SocketAcceptance:
         self.root.mkdir(parents=True)
         self.telnet_port, self.amp_port = free_port(), free_port()
         self.children, self.streams, self.clients = [], [], []
+        self.client_roles = {}
         self.report = {"status": "starting", "events": [], "checks": [], "schema": self.database.schema,
                        "limits": ["Disposable schema and task-owned Portal/Server; production model tables without migrations",
                                   "Fixture-only characters, rooms and parties; no shared world or deployment proof",
@@ -107,8 +108,9 @@ class SocketAcceptance:
         """Execute one ordinary command and retain its response before proceeding."""
         client.write(command.encode("utf-8") + b"\r\n")
         output = self.read(client, seconds)
-        self.report["events"].append({"command": "connect <fixture credentials>" if private else command,
-                                      "output": output})
+        self.report["events"].append({"character": self.client_roles[client],
+                                      "command": "connect <fixture credentials>" if private else command,
+                                      "output": "(login response omitted)" if private else output})
         self.save()
         assert "Traceback (most recent call last)" not in output, output
         return output
@@ -117,6 +119,7 @@ class SocketAcceptance:
         """Authenticate an ordinary account and puppet its actual fixture character."""
         client = telnetlib.Telnet("127.0.0.1", self.telnet_port, timeout=3)
         self.clients.append(client)
+        self.client_roles[client] = self.roles[character.pk]
         self.read(client, 1)
         self.send(client, "connect " + " ".join(credentials), private=True, seconds=1.5)
         self.send(client, "goic " + character.key, seconds=1.5)
@@ -130,6 +133,7 @@ class SocketAcceptance:
         import evennia
         from django.apps import apps
         from django.conf import settings
+        from django.utils import timezone
         from django.contrib.contenttypes.models import ContentType
         from evennia.accounts.models import AccountDB
         from evennia.server import initial_setup
@@ -137,7 +141,7 @@ class SocketAcceptance:
 
         from pokemon.helpers.pokemon_helpers import create_owned_pokemon
         from pokemon.models.adventures import AdventureSession
-        from pokemon.models.core import EncounterPokemon
+        from pokemon.models.core import EncounterPokemon, OwnedPokemon
         from pokemon.services.battle_rewards import BattleRewards
 
         ContentType.objects.get_for_models(*apps.get_models(), for_concrete_models=False)
@@ -163,6 +167,8 @@ class SocketAcceptance:
                                      active_move_names=["Watergun"])
                 players.append(player)
         owner, sibling, outsider = players
+        self.roles = {owner.pk: "surveyor", sibling.pk: "same-account sibling", outsider.pk: "second account"}
+        owner.trainer.add_item("Master Ball", 1)
         from pokemon.adventures.content import AdventureInstallation
 
         host = evennia.create_object("typeclasses.rooms.FusionRoom", key="Public Square", nohome=True)
@@ -188,8 +194,15 @@ class SocketAcceptance:
             for account in accounts) and all({str(p).casefold() for p in player.permissions.all()} == {"player"}
                                            for player in players))
         tracked = ["pokemon/adventures/sessions.py", "pokemon/adventures/commands.py", "pokemon/adventures/content.py",
-                   "pokemon/adventures/privacy.py", "pokemon/models/adventures.py"]
+                   "pokemon/adventures/templates.py", "pokemon/adventures/renderer.py",
+                   "pokemon/adventures/privacy.py", "pokemon/adventures/progress.py",
+                   "pokemon/adventures/interlocks.py", "pokemon/models/adventures.py",
+                   "tests/integration/adventure_socket_cases.py"]
         self.report["source_sha256"] = {path: hashlib.sha256((REPO / path).read_bytes()).hexdigest() for path in tracked}
+        self.report["commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+        self.report["tracked_changes"] = subprocess.check_output(
+            ["git", "diff", "HEAD", "--name-only"], cwd=REPO, text=True).splitlines()
+        self.report["installation_version"] = hall.db.adventure_content_version
         environment = os.environ.copy()
         environment.update(PYTHONPATH=os.pathsep.join([str(self.root), str(REPO)]), PYTHONUNBUFFERED="1")
         package = Path(evennia.__file__).parent
@@ -224,7 +237,11 @@ class SocketAcceptance:
                    "no entry fee, cooldown" in self.send(a, "+adventure/info alpha_meadow"))
         self.send(a, "+adventure/take alpha_meadow")
         session = AdventureSession.objects.get(leader=owner, holds_instance=True)
+        self.check("new take pins mission revision 2", session.metadata["template_version"] == 2)
         self.send(a, "north")
+        self.send(a, "east")
+        self.check("pond clue leads uphill to the Old Tree", "burrow mouths" in self.send(a, "+adventure/search"))
+        self.send(a, "west")
         self.send(a, "+adventure/choose wild", seconds=1.5)
         original_battle = attr(owner, "battle_id")
         self.check("wild encounter launched through socket", bool(original_battle))
@@ -242,13 +259,18 @@ class SocketAcceptance:
         self.send(b, "+adventure/start alpha_meadow")
         other_run = AdventureSession.objects.get(leader=outsider, holds_instance=True)
         self.check("two players own different rooms", other_run.instance_room_id != session.instance_room_id)
-        self.send(b, "+adventure/leave")
         a.close()
         time.sleep(0.5)
         a = self.login(credentials[0], sibling)
         for command in ("instance", "+watch " + owner.key, "+status @" + owner.key):
             output = self.send(a, command)
             self.check("same-account outsider denied: " + command, "private" in output.lower() or "battle not found" in output.lower())
+        self.check("full pool refuses a third run", "No adventure instance rooms" in
+                   self.send(a, "+adventure/take alpha_meadow"))
+        self.send(b, "+adventure/leave")
+        self.check("early leave releases the room without a Potion",
+                   AdventureSession.objects.filter(pk=other_run.pk, state="abandoned", holds_instance=False).exists()
+                   and outsider.trainer.get_item_quantity("Potion") == 0)
         self.send(a, "+adventure/start alpha_meadow")
         sibling_run = AdventureSession.objects.get(leader=sibling, holds_instance=True)
         self.check("same-account characters own distinct runs", sibling_run.pk != session.pk
@@ -267,7 +289,9 @@ class SocketAcceptance:
         self.send(a, "north")
         self.send(a, "+adventure/search")
         self.send(a, "south")
-        self.send(a, "south")
+        self.check("the surveyor sees the first-clear Potion on filing the notes",
+                   "First-clear reward: Potion x1" in self.send(a, "south"))
+        self.check("the Potion is visible in ordinary inventory", "potion" in self.send(a, "+inventory").lower())
         self.send(a, "+adventure/leave")
         self.check("first run completed and returned to the Hall",
                    AdventureSession.objects.filter(pk=session.pk, state="completed", holds_instance=False).exists())
@@ -291,6 +315,42 @@ class SocketAcceptance:
         self.send(a, "+adventure/leave")
         self.check("immediate replay completed and kept one Potion",
                    AdventureSession.objects.filter(pk=trainer_run.pk, state="completed", holds_instance=False).exists()
+                   and owner.trainer.get_item_quantity("Potion") == 1)
+        self.send(a, "+adventure/take alpha_meadow")
+        catch_run = AdventureSession.objects.get(leader=owner, holds_instance=True)
+        self.send(a, "north")
+        self.send(a, "+adventure/choose wild", seconds=1.5)
+        self.send(a, "+battle/item Master Ball", seconds=2)
+        catch_run.refresh_from_db()
+        self.check("wild capture spends one ball and keeps one Rattata",
+                   catch_run.metadata.get("encounter_result") == "capture"
+                   and owner.trainer.get_item_quantity("Master Ball") == 0
+                   and OwnedPokemon.objects.filter(trainer=owner.trainer, species__iexact="Rattata").count() == 1)
+        self.send(a, "no")
+        self.send(a, "+adventure/leave")
+        self.send(a, "+adventure/take alpha_meadow")
+        flee_run = AdventureSession.objects.get(leader=owner, holds_instance=True)
+        self.send(a, "north")
+        self.send(a, "+adventure/choose wild", seconds=1.5)
+        for _ in range(12):
+            if not attr(owner, "battle_id"):
+                break
+            self.send(a, "+flee", seconds=0.9)
+        flee_run.refresh_from_db()
+        self.check("wild escape records flee and preserves the survey",
+                   flee_run.state == "active" and flee_run.metadata.get("encounter_result") == "flee")
+        self.send(a, "+adventure/leave")
+        self.send(a, "+adventure/take alpha_meadow")
+        timed = AdventureSession.objects.get(leader=owner, holds_instance=True)
+        a.close()
+        time.sleep(1)
+        # Age just this fixture's deadline instead of waiting two real hours.
+        AdventureSession.objects.filter(pk=timed.pk).update(expires_at=timezone.now())
+        self.report["fixture_deadline_adjusted"] = timed.pk
+        a = self.login(credentials[0], owner)
+        self.check("reconnect after expiry returns to Hall with normal board access",
+                   "alpha_meadow" in self.send(a, "+adventure/board")
+                   and AdventureSession.objects.filter(pk=timed.pk, state="expired", holds_instance=False).exists()
                    and owner.trainer.get_item_quantity("Potion") == 1)
         self.check("all fixture reservations released", not AdventureSession.objects.filter(holds_instance=True).exists())
         self.check("fixture runtime logs contain no tracebacks", all(

@@ -190,8 +190,11 @@ class CmdAdventure(Command):
             if outcome := (session.metadata or {}).get("encounter_result"):
                 lines.append(f"Encounter result: {outcome}.")
             if session.holds_instance:
-                command = "+adventure/leave" if session.state == STATE_COMPLETED else "+adventure/look"
-                lines.append(f"Use {command} to continue.")
+                if (session.metadata or {}).get("return_pending"):
+                    lines.append("Return pending. Use +adventure/leave to retry your return.")
+                else:
+                    command = "+adventure/leave" if session.state == STATE_COMPLETED else "+adventure/look"
+                    lines.append(f"Use {command} to continue.")
                 gate = inspect_adventure_battle(self.caller, session)
                 if gate.blocked:
                     lines.append(gate.message)

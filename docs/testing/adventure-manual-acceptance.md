@@ -73,19 +73,26 @@ Record the number of Potions as **A0**; no Potion entry means zero.
 
 **Expected:** no unclaimed rewards and no encounter results waiting to be retried. These commands should not create items or start a battle.
 
-## 4. AdvTestA: normal wild-route completion
+## 4. AdvTestA takes the flood survey
 
 ```text
-+adventure/list
+adventures
++adventure/board
 +adventure/info alpha_meadow
-+adventure/start alpha_meadow
++adventure/take alpha_meadow
 +adventure/look
 +adventure/objectives
 north
+east
++adventure/search
+west
 +adventure/choose wild
 ```
 
-**Expected:** start at Meadow Entrance, move to Tall Grass Path, and enter a battle against a level-5 Rattata.
+Begin at the public approach for the first command. If already in the Hall
+from step 3, begin at the board. In revision 2, check the flood survey premise
+and the clue at the pond about tracks leading uphill. Return to Tall Grass Path
+and approach the level-5 Rattata.
 
 Win normally. `+attack /menu` lets you choose from the Pokemon's actual moves; do not assume it knows Tackle. Wait for each turn/result before choosing another action. Stop moving until the battle has ended.
 
@@ -93,7 +100,7 @@ Win normally. `+attack /menu` lets you choose from the Pokemon's actual moves; d
 +adventure/objectives
 ```
 
-**Expected:** `[x] Choose a route and resolve its encounter.`
+Expect a checked optional encounter objective.
 
 Now finish the survey:
 
@@ -106,7 +113,9 @@ south
 +inventory
 ```
 
-**Expected:** reach Old Tree, find fresh tracks, return to Meadow Entrance, and see all four objectives checked. Completion grants `First-clear reward: Potion x1.` Inventory should contain **A0 + 1** Potions.
+Expect to find tracks and a cache of dry seeds beneath the Old Tree. File the
+notes at Meadow Entrance and check all four objectives. Completion grants
+`First-clear reward: Potion x1.` Inventory should contain **A0 + 1** Potions.
 
 ```text
 +adventure/leave

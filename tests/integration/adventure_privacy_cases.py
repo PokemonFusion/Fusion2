@@ -241,10 +241,13 @@ class AdventurePrivacyCases(unittest.TestCase):
         for action in ("abort", "return"):
             with self.subTest(action=action):
                 session = self.start()
-                before = list(AdventureSession.objects.filter(pk=session.pk).values())
+                before = AdventureSession.objects.filter(pk=session.pk).values().get()
                 with patch.object(self.players[0], "move_to", return_value=False):
                     self.staff_command(action, session)
-                self.assertEqual(list(AdventureSession.objects.filter(pk=session.pk).values()), before)
+                after = AdventureSession.objects.filter(pk=session.pk).values().get()
+                self.assertEqual(after["metadata"].pop("return_pending"), "abandoned")
+                self.assertGreaterEqual(after.pop("updated_at"), before.pop("updated_at"))
+                self.assertEqual(after, before)
                 self.assertEqual(self.players[0].location.pk, self.rooms[0].pk)
                 self.assertEqual(self.players[0].db.adventure_session_id, session.pk)
                 self.assertEqual(self.rooms[0].db.adventure_session_id, session.pk)

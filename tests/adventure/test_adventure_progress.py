@@ -11,6 +11,7 @@ def fake_player_lock(monkeypatch):
     """Use in-memory objects for these service tests; ORM coverage is separate."""
 
     monkeypatch.setattr(progress, "_lock_player", lambda _player: None)
+    monkeypatch.setattr(progress, "_first_completed_run", lambda _session: True)
 
 
 class FakeParticipation:
@@ -38,9 +39,14 @@ class FakeQuery:
         self.rows = list(rows)
 
     def exclude(self, **kwargs):
-        return FakeQuery(
-            row for row in self.rows if any(getattr(row, key) != value for key, value in kwargs.items())
-        )
+        def matches(row, key, value):
+            if key.endswith("__isnull"):
+                return (getattr(row, key.removesuffix("__isnull")) is None) == value
+            return getattr(row, key) == value
+
+        return FakeQuery(row for row in self.rows if not all(
+            matches(row, key, value) for key, value in kwargs.items()
+        ))
 
     def exists(self):
         return bool(self.rows)
