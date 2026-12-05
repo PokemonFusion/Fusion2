@@ -422,6 +422,17 @@ class NecrozmaLifecycleCases(unittest.TestCase):
         self.assertEqual(OwnedPokemon.objects.filter(trainer=self.trainer).count(),
                          2 if NecrozmaCombination.objects.filter(storage=self.storage).exists() else 1)
 
+    def test_combination_reviews_advance_across_identical_pair_cycles(self):
+        """Completing a pair cycle changes the generation on the next review."""
+        first = self.service.prepare("combine", "3", "5", 2)
+        self.combine()
+        self.separate()
+        fresh = self.service.prepare("combine", "3", "5", 2)
+        self.assertGreater(fresh.terms["source_cycles"], first.terms["source_cycles"])
+        with self.assertRaises(PlacementError):
+            self.service.commit(first.pk)
+        self.assertTrue(self.service.commit(fresh.pk)[1])
+
     def test_actual_base_level_knowledge_and_exp_survive_locked_slots_and_separation(self):
         from pokemon.data.generation import get_valid_moves
         from pokemon.dex import POKEDEX
