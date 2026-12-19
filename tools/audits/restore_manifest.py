@@ -8,6 +8,7 @@ Keep even the report in protected operator storage.
 import argparse
 import hashlib
 import json
+import re
 
 import psycopg2
 from psycopg2 import sql
@@ -16,24 +17,46 @@ from psycopg2 import sql
 class RestoreManifest:
     """Read logical rows, sequence positions and integrity definitions in one snapshot."""
 
+    _literal = r"'[A-Za-z0-9_ -]+'::character varying"
+    _array_cast = re.compile(
+        rf"ANY \(\(ARRAY\[(?P<items>{_literal}(?:, {_literal})*)\]\)::text\[\]\)"
+    )
+
+    @classmethod
+    def _canonical_check(cls, row):
+        """Match PG16's restored spelling of a literal-only varchar array cast."""
+        definition = json.loads(row)
+        if definition["kind"] != "constraint" or not definition["definition"].startswith("CHECK ("):
+            return row
+
+        def per_item(match):
+            """Move only the outer text[] cast onto each constant, preserving order."""
+            items = match["items"].split(", ")
+            return "ANY (ARRAY[" + ", ".join(f"({item})::text" for item in items) + "])"
+
+        definition["definition"] = cls._array_cast.sub(per_item, definition["definition"])
+        return json.dumps(definition, ensure_ascii=False, separators=(",", ":"))
+
     def __init__(self, connection):
         """Use a dedicated connection, never a game's configured ORM alias."""
         self.connection = connection
 
-    def _digest(self, query):
+    def _digest(self, query, *, canonical_checks=False):
         """Stream sorted PostgreSQL text rows with unambiguous length framing."""
         digest = hashlib.sha256()
         count = 0
         with self.connection.cursor(name="pf2_restore_manifest") as rows:
             rows.execute(query)
             for (row,) in rows:
+                if canonical_checks:
+                    row = self._canonical_check(row)
                 data = row.encode("utf-8")
                 digest.update(len(data).to_bytes(8, "big"))
                 digest.update(data)
                 count += 1
         return {"rows": count, "sha256": digest.hexdigest()}
 
-    def read(self):
+    def read(self, *, raw_definitions=False):
         """Fail on unreadable relations or row filters instead of omitting data."""
         self.connection.set_session(readonly=True, isolation_level="REPEATABLE READ")
         with self.connection, self.connection.cursor() as cursor:
@@ -81,7 +104,7 @@ class RestoreManifest:
                     JOIN pg_namespace n ON c.relnamespace = n.oid
                 ) AS d WHERE nspname !~ '^pg_' AND nspname <> 'information_schema'
                 ORDER BY 1
-            """)
+            """, canonical_checks=not raw_definitions)
             return {"tables": tables, "sequences": sequences, "integrity": integrity}
 
 
