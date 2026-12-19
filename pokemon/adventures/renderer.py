@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from textwrap import fill
 from typing import Any
+
+from pokemon.ui.compact_battle import screen_reader
 
 from .constants import DEFAULT_SESSION_MINUTES, STATE_COMPLETED
 from .templates import AdventureTemplate, get_session_template
@@ -23,10 +26,22 @@ def render_for_room(room: Any, looker: Any) -> str | None:
         return None
     if session is None:
         return None
-    return render_session(session)
+    return render_session(session, looker)
 
 
-def render_session(session: Any) -> str:
+def _format_lines(lines: list[str], viewer: Any) -> str:
+    """Wrap authored prose without splitting commands or changing map spacing."""
+    from pokemon.battle.interface import get_battle_ui_width
+
+    width = get_battle_ui_width(viewer)
+    return "\n".join(
+        fill(line, width, break_long_words=False, break_on_hyphens=False)
+        if len(line) > width else line
+        for block in lines for line in block.split("\n")
+    )
+
+
+def render_session(session: Any, viewer: Any = None) -> str:
     """Render the current virtual Adventure location."""
 
     template = get_session_template(session)
@@ -36,22 +51,19 @@ def render_session(session: Any) -> str:
     if node is None:
         return "Adventure location data is missing."
 
-    lines = [
-        template.name,
-        "-" * min(72, max(24, len(template.name))),
-        node.name,
-        "",
-        node.description,
-        "",
-    ]
-    map_text = render_map(template, session)
+    linear = screen_reader(viewer)
+    lines = [template.name]
+    if not linear:
+        lines.append("-" * min(72, max(24, len(template.name))))
+    lines.extend([node.name, "", node.description, ""])
+    map_text = "" if linear else render_map(template, session)
     if map_text:
         lines.extend(["Map:", map_text, ""])
     exits = ", ".join(sorted(node.exits)) or "none"
     actions = _actions_for_node(node, session)
     lines.append(f"Exits: {exits}")
-    lines.append(f"Actions: {actions}")
-    lines.extend(["", "Objectives:", render_objectives(session)])
+    lines.extend(["Actions:", *actions])
+    lines.extend(["", "Objectives:", render_objectives(session, viewer)])
     if (getattr(session, "metadata", None) or {}).get("return_pending"):
         lines.append("Your return is pending. Use +adventure/leave to finish returning.")
     if getattr(session, "state", None) == STATE_COMPLETED:
@@ -59,10 +71,10 @@ def render_session(session: Any) -> str:
         reward_message = dict(getattr(session, "metadata", None) or {}).get("reward_message")
         if reward_message:
             lines.append(str(reward_message))
-    return "\n".join(lines)
+    return _format_lines(lines, viewer)
 
 
-def render_objectives(session: Any) -> str:
+def render_objectives(session: Any, viewer: Any = None) -> str:
     """Render objective progress for an Adventure session."""
 
     template = get_session_template(session)
@@ -70,18 +82,25 @@ def render_objectives(session: Any) -> str:
         return "  Adventure data is missing."
     progress = dict(getattr(session, "objective_progress", None) or {})
     lines = []
+    linear = screen_reader(viewer)
     for objective in template.objectives:
-        mark = "x" if int(progress.get(objective.key, 0) or 0) >= 1 else " "
-        lines.append(f"  [{mark}] {objective.description}")
-    return "\n".join(lines)
+        done = int(progress.get(objective.key, 0) or 0) >= 1
+        if linear:
+            label = "Done" if done else "Not done"
+            lines.append(f"{label}: {objective.description}")
+        else:
+            mark = "x" if done else " "
+            lines.append(f"  [{mark}] {objective.description}")
+    return _format_lines(lines, viewer)
 
 
-def render_template_info(template: AdventureTemplate) -> str:
+def render_template_info(template: AdventureTemplate, viewer: Any = None) -> str:
     """Render player-facing summary text for a template."""
 
-    lines = [
-        template.name,
-        "-" * min(72, max(24, len(template.name))),
+    lines = [template.name]
+    if not screen_reader(viewer):
+        lines.append("-" * min(72, max(24, len(template.name))))
+    lines.extend([
         template.description,
         "",
         f"Category: {template.category}",
@@ -91,7 +110,7 @@ def render_template_info(template: AdventureTemplate) -> str:
         f"Party size: solo, max {template.max_party_size}",
         "",
         "Objectives:",
-    ]
+    ])
     lines.extend(f"  - {objective.description}" for objective in template.objectives)
     lines.extend((
         "",
@@ -102,7 +121,7 @@ def render_template_info(template: AdventureTemplate) -> str:
         f"Leaving early or reaching the {DEFAULT_SESSION_MINUTES}-minute expiry ends the run without a clear reward.",
         "Use +adventure/retry for a pending encounter result and +adventure/claim for an unpaid clear.",
     ))
-    return "\n".join(lines)
+    return _format_lines(lines, viewer)
 
 
 def render_map(template: AdventureTemplate, session: Any) -> str:
@@ -140,16 +159,14 @@ def render_map(template: AdventureTemplate, session: Any) -> str:
     return "\n".join(rows)
 
 
-def _actions_for_node(node: Any, session: Any) -> str:
-    if (getattr(session, "metadata", None) or {}).get("return_pending"):
-        return "leave"
-    actions = ["objectives", "leave"]
-    if getattr(node, "search_text", "") or getattr(node, "search_objective", ""):
-        actions.insert(0, "search")
-    metadata = dict(getattr(session, "metadata", None) or {})
+def _actions_for_node(node: Any, session: Any) -> list[str]:
+    """Offer commands players can type verbatim, including both optional routes."""
+    metadata = getattr(session, "metadata", None) or {}
+    if metadata.get("return_pending") or getattr(session, "state", None) == STATE_COMPLETED:
+        return ["+adventure/leave"]
+    actions = []
     if getattr(node, "choices", ()) and not metadata.get("route_key"):
-        choices = "|".join(choice.key for choice in node.choices)
-        actions.insert(0, f"choose <{choices}>")
-    if getattr(session, "state", None) == STATE_COMPLETED:
-        return "leave"
-    return ", ".join(actions)
+        actions.extend(f"+adventure/choose {choice.key}" for choice in node.choices)
+    if getattr(node, "search_text", "") or getattr(node, "search_objective", ""):
+        actions.append("+adventure/search")
+    return [*actions, "+adventure/objectives", "+adventure/leave"]

@@ -69,12 +69,15 @@ def rehearse(scenario):
     if seed is None:
         seed = RecoveryMigrationRehearsal.seed_progression(executor.loader.project_state(target).apps)
     if scenario == "reverse-reapply":
+        baseline = [("pokemon", "0056_onboarding_completion")]
+        historical = executor.loader.project_state(baseline).apps
+
         def snapshot():
             """Compare common player fields without claiming the pending reward."""
-            return {name: list(apps.get_model("pokemon", name).objects.order_by("pk").values())
+            return {name: list(historical.get_model("pokemon", name).objects.order_by("pk").values())
                 for name in ("OwnedPokemon", "InventoryEntry", "GymVictory", "GymLeaderProfile", "AdventureParticipation")}
         before = snapshot()
-        MigrationExecutor(connection).migrate([("pokemon", "0056_onboarding_completion")])
+        MigrationExecutor(connection).migrate(baseline)
         assert snapshot() == before, "Unused feature rollback changed existing progression"
         MigrationExecutor(connection).migrate(target)
         assert snapshot() == before, "Feature reapplication changed existing progression"
@@ -102,8 +105,12 @@ def rehearse(scenario):
         service.commit(operation.pk)
         pairs = list(NecrozmaCombination.objects.values())
         resources = list(NecrozmaResource.objects.values())
+        from django.db import transaction
+
         try:
-            MigrationExecutor(connection).migrate([("pokemon", "0056_onboarding_completion")])
+            # Include newer migrations in this test's rollback boundary.
+            with transaction.atomic():
+                MigrationExecutor(connection).migrate([("pokemon", "0056_onboarding_completion")])
         except RuntimeError as error:
             assert "data-preserving plan" in str(error), str(error)
         else:

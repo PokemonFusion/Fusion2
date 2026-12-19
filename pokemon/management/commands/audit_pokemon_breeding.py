@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from pokemon.models.breeding import BreedingCycle, BreedingEgg
 from pokemon.services.breeding_audit import audit_breeding_v1
-from pokemon.services.ownership_audit import audit_ownership_v2
+from pokemon.services.ownership_audit import audit_ownership_v3
 
 
 class Command(BaseCommand):
@@ -37,7 +37,7 @@ class Command(BaseCommand):
             egg = BreedingEgg.objects.using(options["database"]).filter(cycle_id=cycle["id"]).values().first()
             if egg:
                 self.stdout.write(json.dumps(egg, default=str, sort_keys=True))
-        problems = list(audit_ownership_v2(apps, options["database"])) + list(audit_breeding_v1(apps, options["database"]))
+        problems = list(audit_ownership_v3(apps, options["database"])) + list(audit_breeding_v1(apps, options["database"]))
         for problem in problems:
             self.stdout.write(str(problem))
         if problems:

@@ -163,7 +163,7 @@ class CompactBattleRenderer:
         return bool(fusion_id and identifier == str(fusion_id))
 
     @staticmethod
-    def _status(mon):
+    def status_label(mon):
         """Read full status names; fainting takes precedence over conditions."""
         if getattr(mon, "hp", 0) <= 0 or getattr(mon, "is_fainted", False):
             return "FAINTED"
@@ -284,7 +284,7 @@ class CompactBattleRenderer:
         badges = []
         if fusion:
             badges.append("|c[YOU / FUSION]|n" if own else "|c[FUSION]|n")
-        status = self._status(mon)
+        status = self.status_label(mon)
         if status:
             badges.append(f"{'|r' if status == 'FAINTED' else '|y'}[{status}]|n")
         declarations = getattr(getattr(self.session, "state", None), "declare", {}) or {}

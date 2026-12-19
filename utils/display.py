@@ -157,6 +157,15 @@ def _active_fusion_sheet(character):
         )
 
 
+def _linear_sheet(character) -> bool:
+        """Follow the general UI preference unless the player chose a sheet override."""
+        from pokemon.ui.compact_battle import screen_reader
+
+        handler = getattr(character, "attributes", None)
+        override = handler.get("sheet_screen_reader", default=None) if handler else None
+        return screen_reader(character) if override is None else bool(override)
+
+
 def display_trainer_sheet(character, mode: str | None = None) -> str:
         """Return a formatted sheet for a trainer character.
 
@@ -184,11 +193,7 @@ def display_trainer_sheet(character, mode: str | None = None) -> str:
 
         palette = get_theme(WIDGET_THEME)
 
-        attr_handler = getattr(char, "attributes", None)
-        try:
-                screen_reader = bool(attr_handler.get("sheet_screen_reader", default=False)) if attr_handler else False
-        except Exception:
-                screen_reader = False
+        screen_reader = _linear_sheet(char)
 
         def _as_int(value):
                 try:
@@ -250,6 +255,7 @@ def display_trainer_sheet(character, mode: str | None = None) -> str:
                 type_list = list(raw_types)
         type_str = " / ".join(type_chip(t, theme=palette, screen_reader=screen_reader) for t in type_list) if type_list else type_chip(None, theme=palette, screen_reader=screen_reader)
 
+        attr_handler = getattr(char, "attributes", None)
         try:
                 show_numbers = bool(attr_handler.get("sheet_debug", default=False)) if attr_handler else False
         except Exception:
@@ -285,7 +291,7 @@ def display_trainer_sheet(character, mode: str | None = None) -> str:
                 hp_label_text = f"{hp_current}/{hp_max}" if show_numbers else infer_hp_phrase(hp_current, hp_max)
                 hp_color = "|G" if hp_ratio >= 0.66 else "|y" if hp_ratio >= 0.33 else "|r"
                 hp_label = chip(hp_label_text, hp_color)
-                hp_display = f"{bar(hp_current, hp_max)} {hp_label}"
+                hp_display = hp_label if screen_reader else f"{bar(hp_current, hp_max)} {hp_label}"
         else:
                 hp_display = chip("Unknown", "|x")
 
@@ -327,7 +333,7 @@ def display_trainer_sheet(character, mode: str | None = None) -> str:
                 xp_label_text = "Unknown"
 
         xp_label = chip(xp_label_text, palette.get("type", "|c"), theme=palette, screen_reader=screen_reader)
-        if xp_ratio is not None and xp_progress is not None and xp_span is not None:
+        if not screen_reader and xp_ratio is not None and xp_progress is not None and xp_span is not None:
                 xp_display = f"{bar(xp_progress, xp_span)} {xp_label}"
         else:
                 xp_display = xp_label
@@ -345,7 +351,7 @@ def display_trainer_sheet(character, mode: str | None = None) -> str:
                 remaining = max(0, trainer_next_req - txp_total)
                 txp_label_text = f"{txp_total:,} / {trainer_next_req:,} ({remaining:,} to next)"
                 txp_label = chip(txp_label_text, palette.get("type", "|c"), theme=palette, screen_reader=screen_reader)
-                txp_display = f"{bar(trainer_progress, trainer_span)} {txp_label}"
+                txp_display = txp_label if screen_reader else f"{bar(trainer_progress, trainer_span)} {txp_label}"
         trainer_level_display = chip(f"Lv {trainer_level}", palette.get("value", "|w"), theme=palette, screen_reader=screen_reader)
 
         inv_pairs = gather_inventory_pairs(char)
@@ -418,7 +424,8 @@ def display_trainer_sheet(character, mode: str | None = None) -> str:
                         hp_color = palette['ok'] if hp_ratio >= 0.66 else palette['warn'] if hp_ratio >= 0.33 else palette['bad']
                         hp_label = chip(hp_label_text, hp_color, theme=palette, screen_reader=screen_reader)
                 pct = int(round(hp_ratio * 100))
-                hp_display = f"{bar(hp_current, hp_max)} {hp_label}  {pct}%  {status_code(status_raw, theme=palette, screen_reader=screen_reader)}"
+                artwork = "" if screen_reader else f"{bar(hp_current, hp_max)} "
+                hp_display = f"{artwork}{hp_label}  {pct}%  {status_code(status_raw, theme=palette, screen_reader=screen_reader)}"
         else:
                 hp_display = chip("Unknown", palette.get("muted", "|x"), theme=palette, screen_reader=screen_reader)
 
@@ -469,11 +476,9 @@ def display_full_inventory(caller, page: int = 1, *, cols: int = 3, find: str = 
         palette = get_theme(WIDGET_THEME)
         name = getattr(caller, "key", "Unknown")
 
-        attr_handler = getattr(caller, "attributes", None)
-        try:
-                screen_reader = bool(attr_handler.get("sheet_screen_reader", default=False)) if attr_handler else False
-        except Exception:
-                screen_reader = False
+        screen_reader = _linear_sheet(caller)
+        if screen_reader:
+                cols = 1
 
         pairs = gather_inventory_pairs(caller)
         filtered_pairs = pairs
@@ -511,11 +516,9 @@ def display_inventory_by_category(caller, *, cols: int = 3, find: str = "") -> s
         palette = get_theme(WIDGET_THEME)
         name = getattr(caller, "key", "Unknown")
 
-        attr_handler = getattr(caller, "attributes", None)
-        try:
-                screen_reader = bool(attr_handler.get("sheet_screen_reader", default=False)) if attr_handler else False
-        except Exception:
-                screen_reader = False
+        screen_reader = _linear_sheet(caller)
+        if screen_reader:
+                cols = 1
 
         pairs = gather_inventory_pairs(caller)
         filtered_pairs = pairs

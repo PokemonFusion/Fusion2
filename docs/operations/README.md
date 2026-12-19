@@ -1,5 +1,8 @@
 # Operations index
 
+For the December review, start with the [recovery and economy matrix](beta-recovery.md)
+and [persistent beta backup and restore procedure](beta-backup-restore.md).
+
 [Documentation home](../index.md) | [Feature guides](../guides.md) |
 [Code map](../code-map.md) | [Verification history](../testing/README.md)
 

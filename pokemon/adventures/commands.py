@@ -149,7 +149,7 @@ class CmdAdventure(Command):
     def _info(self, arg: str) -> None:
         template = get_template(arg)
         if template is None:
-            self.caller.msg("Usage: +adventure/info <adventure>")
+            self.caller.msg("Usage: +adventure/info <adventure>. Use +adventure/board in Adventure Hall for names.")
             return
         from .progress import reward_status
 
@@ -159,7 +159,7 @@ class CmdAdventure(Command):
             f"Posted here. Use +adventure/take {offered.key} to enter." if offered
             else "This mission is only available while posted at the Adventure Hall board."
         )
-        self.caller.msg("\n".join((render_template_info(offered or template), availability,
+        self.caller.msg("\n".join((render_template_info(offered or template, self.caller), availability,
                                    reward_status(self.caller, template.key))))
 
     def _start(self, arg: str) -> None:
@@ -169,12 +169,13 @@ class CmdAdventure(Command):
         try:
             result = start_session(self.caller, arg)
         except DatabaseError:
-            self.caller.msg("The mission could not be saved. Use +adventure/take to try again.")
+            self.caller.msg("The mission could not be saved. Check +adventure/status. "
+                            "If no run is active, try again with +adventure/take <mission>.")
             return
         self.caller.msg(result.message)
         if result.ok and result.session is not None:
             attach_movement_cmdset(self.caller)
-            self.caller.msg(render_session(result.session))
+            self.caller.msg(render_session(result.session, self.caller))
 
     def _status(self) -> None:
         """Show this character's latest run and recovery actions."""
@@ -186,7 +187,7 @@ class CmdAdventure(Command):
         if session is not None:
             template = get_session_template(session)
             name = template.name if template else session.template_key
-            lines = [f"{name} — {session.state.title()}."]
+            lines = [f"{name} - {session.state.title()}."]
             if outcome := (session.metadata or {}).get("encounter_result"):
                 lines.append(f"Encounter result: {outcome}.")
             if session.holds_instance:
@@ -209,20 +210,20 @@ class CmdAdventure(Command):
             self.caller.msg("You are not in an adventure.")
             return
         attach_movement_cmdset(self.caller)
-        self.caller.msg(render_session(session))
+        self.caller.msg(render_session(session, self.caller))
 
     def _objectives(self) -> None:
         session = get_current_session_for_player(self.caller)
         if session is None:
             self.caller.msg("You are not in an adventure.")
             return
-        self.caller.msg("Objectives:\n" + render_objectives(session))
+        self.caller.msg("Objectives:\n" + render_objectives(session, self.caller))
 
     def _search(self) -> None:
         result = search_session(self.caller)
         self.caller.msg(result.message)
         if result.ok and result.session is not None:
-            self.caller.msg("Objectives:\n" + render_objectives(result.session))
+            self.caller.msg("Objectives:\n" + render_objectives(result.session, self.caller))
 
     def _choose(self, arg: str) -> None:
         if not arg:

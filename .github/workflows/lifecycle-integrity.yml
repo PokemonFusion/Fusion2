@@ -15,11 +15,17 @@ on:
       - 'utils/locks.py'
       - 'utils/pokemon_utils.py'
       - 'utils/display.py'
+      - 'utils/ansi_widgets.py'
+      - 'utils/enhanced_evmenu.py'
+      - 'menus/item_store.py'
+      - 'commands/player/cmd_effects.py'
+      - 'world/help_entries.py'
       - 'utils/character_reads.py'
       - 'utils/character_profiles.py'
       - 'utils/party_view.py'
       - 'commands/player/cmd_profile.py'
       - 'web/website/views/**'
+      - 'web/website/context.py'
       - 'web/templates/website/**'
       - 'utils/inventory_view.py'
       - 'utils/battle_display.py'
@@ -213,6 +219,10 @@ jobs:
         run: python tests/integration/adventure_content_cases.py
       - name: Merged migration graph
         run: python tests/integration/migration_graph.py
+      - name: Native pairs, operator custody audits and independent writers
+        run: python tests/integration/necrozma_lifecycle_cases.py
+      - name: Atomic shop purchases and resales, stale offers and interrupted payments
+        run: python tests/integration/shop_purchase_cases.py
 
   postgres_b:
     runs-on: ubuntu-latest

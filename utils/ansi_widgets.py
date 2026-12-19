@@ -90,7 +90,7 @@ def themed_line(char: str = "─", width: int = 60, *, theme: Mapping[str, str] 
 
         fill = (char or "─") * max(0, width)
         if screen_reader:
-                return fill.replace("─", "-")
+                return ""
         palette = get_theme(theme)
         return f"{palette['border']}{fill}|n"
 
@@ -101,8 +101,7 @@ def section_divider(title: str, width: int = 60, *, theme: Mapping[str, str] | N
 
         clean_title = title.strip() if title else ""
         if screen_reader:
-                pad = max(0, width - len(clean_title) - 2)
-                return f"-- {clean_title} {'-' * pad}".rstrip()
+                return clean_title
 
         palette = get_theme(theme)
         visible = _strip_ansi_len(clean_title)
@@ -174,8 +173,7 @@ def kv_row(
         col_width = (width - 2) // 2
         palette = get_theme(theme)
         if screen_reader:
-                left_key = f"{k1}:".ljust(keyw + 1)
-                left = f"{left_key} {apply_screen_reader(v1)}".rstrip()
+                left = f"{k1}: {apply_screen_reader(v1)}".rstrip()
         else:
                 left_key = _ansi_pad(f"{palette['label']}{k1}:|n", keyw + 1)
                 left = f"{left_key} {v1}".rstrip()
@@ -183,11 +181,9 @@ def kv_row(
                 return left
 
         if screen_reader:
-                right_key = f"{k2}:".ljust(keyw + 1)
-                right = f"{right_key} {apply_screen_reader(v2)}".rstrip()
-        else:
-                right_key = _ansi_pad(f"{palette['label']}{k2}:|n", keyw + 1)
-                right = f"{right_key} {v2}".rstrip()
+                return f"{left}\n{k2}: {apply_screen_reader(v2)}".rstrip()
+        right_key = _ansi_pad(f"{palette['label']}{k2}:|n", keyw + 1)
+        right = f"{right_key} {v2}".rstrip()
 
         left = _ansi_pad(left, col_width)
         return f"{left}  {right}"

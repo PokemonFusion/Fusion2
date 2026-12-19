@@ -73,6 +73,17 @@ INSTALLED_APPS += (
     "roomeditor",
 )
 
+# Replace only the shared navigation lookup. Preserve other template processors
+# and leave the upstream mutable defaults intact.
+from copy import deepcopy as _copy_templates
+
+TEMPLATES = _copy_templates(TEMPLATES)
+for _template in TEMPLATES:
+    _processors = _template.get("OPTIONS", {}).get("context_processors", [])
+    for _index, _processor in enumerate(_processors):
+        if _processor == "evennia.web.utils.general_context.general_context":
+            _processors[_index] = "web.website.context.navigation_context"
+
 # Allow use of unconventional field names used in legacy models
 SILENCED_SYSTEM_CHECKS = ["fields.E001"]
 

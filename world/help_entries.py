@@ -334,6 +334,8 @@ help gyms                  Requirements, challenges, badges and recovery.
 help pvp and spectating    Two-player singles or ordinary doubles.
 help multi battles         Four human controllers in two teams.
 help item availability     Real item sources and supported use routes.
+help adventure survey      Find the board, take a mission and return safely.
+help training grounds      Practice, reset training and resume after a break.
 
 The website's Guide contains these same topics. The browser client's Start here
 link opens this beginner guide. Adoption is deferred from beta; use the consent
@@ -1029,12 +1031,60 @@ their own help explains prerequisites. These are not automatic battle grants.
 		""",
 	},
 	{
+		"key": "adventure survey",
+		"aliases": ["mission board", "alpha meadow"],
+		"category": "Guide",
+		"text": """
+Look for an adventures exit. If the Hall has been installed, follow that
+exit and use +adventure/board. Only posted missions are available. If all
+rooms are occupied, wait and check again. No ticket or fee is required.
+
+For Alpha Meadow, type +adventure/info alpha_meadow to review the survey,
+then +adventure/take alpha_meadow. Go north twice, use +adventure/search
+at the Old Tree and go south twice to file your notes. On the way, the fork
+offers +adventure/choose wild or +adventure/choose trainer. Bring a healthy
+fighter for those optional battles. You can finish the survey without one.
+
+Use +uimode screenreader for a text list of exits, commands and progress.
+After reconnecting, check +adventure/status and +adventure/look. Finish an
+active battle before moving on. Use +battle/retry for a pending battle save,
++adventure/retry for a pending encounter result and +adventure/claim for
+an unpaid first clear. Use +adventure/leave to return or retry a blocked
+return. Leaving early ends the run. Each character earns one Potion on
+the first clear. You can replay immediately without another clear reward.
+		""",
+	},
+	{
+		"key": "training grounds",
+		"aliases": ["focused training", "retraining"],
+		"category": "Guide",
+		"text": """
+Check the local exits for Training Grounds. The location must be installed.
+Outside battle, use +party to find a healthy, available party member.
+For slot 3, preview +train 3=Attack. Use +train confirm within five minutes,
+then +train continue technique three times, waiting at least 30 seconds
+before each step. Use +train after reconnecting or +train cancel to stop.
+Practice is free. A stat can reach 252 EVs and the total can reach 510.
+Preview +train reset 3=Attack before confirming a free reset. If a review
+expires or the target changes, check your party and preview again.
+
+At a configured Daycare, +daycare herb 3=6/Wish previews teaching Wish
+from slot 6 to slot 3. The donor must know it and the recipient needs an
+empty move slot, a held Mirror Herb and a compatible egg move. Review both
+before using +daycare herb confirm or +daycare herb cancel.
+See help item availability for shops. A dex entry does not promise stock.
+		""",
+	},
+	{
 		"key": "item availability",
 		"aliases": ["item sources", "finding items", "obtainable items"],
 		"category": "Guide",
 		"text": """
 Use +store in a configured shop, choose Buy items, then enter a displayed name
 and amount, such as Potion 1. The shop needs stock and you need enough money.
+Where Sell items is available, use a listed resale name and check the amount
+paid per item. If the price changes, review the new offer before trying again.
+Type back to return to the store menu, then q to leave.
 Use +vend <machine name> 1 at a dispenser; one request may give a bundle.
 +inventory shows owned copies. +itemdex descriptions do not prove shop stock.
 

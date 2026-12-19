@@ -5,6 +5,8 @@
 
 | Tool | Purpose |
 | --- | --- |
+| [restore_manifest.py](restore_manifest.py) | Read a quiesced PostgreSQL snapshot for a protected logical comparison |
+| [restore_drill.py](restore_drill.py) | Run the approved [synthetic restore procedure](../../docs/operations/beta-backup-restore.md) in a dedicated cluster |
 | [audit_item_availability.py](audit_item_availability.py) | Audit item support, acquisition sources, and bounded evidence |
 | [reconcile_item_support.py](reconcile_item_support.py) | Reconcile the checked-in item matrix with declared support/evidence |
 | [ci_assessor.py](ci_assessor.py) | Inspect CI configuration; its explicit write option changes files |

@@ -1,5 +1,8 @@
 # Testing and evidence index
 
+The [December beta review](december-beta-2026-12-19.md) includes the gate decision,
+ordinary journey, database checks, restore drill and controlled activation plan.
+
 [Documentation home](../index.md) | [Feature guides](../guides.md) |
 [Code map](../code-map.md) | [Designs](../design/README.md)
 

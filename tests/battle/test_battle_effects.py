@@ -49,6 +49,39 @@ def _session(player_mon, foe_mon, *, state=None, battle=None):
 	)
 
 
+def test_effects_focus_and_observers_never_gain_opponent_hp():
+	"""Focus filters cells without changing which character owns the numbers."""
+	own, foe = _mon("Bulbasaur"), _mon("Pidgey", ability="Keen Eye")
+	foe.hp = 7
+	session = _session(own, foe)
+	for mode in ("fancy", "sr"):
+		session.captainA.db = SimpleNamespace(ui_mode=mode)
+		watcher = SimpleNamespace(db=SimpleNamespace(ui_mode=mode))
+		public = strip_ansi(render_effects_panel(session, watcher))
+		assert "10/20" not in public and "7/20" not in public
+		assert "50%" in public and "35%" in public
+		opponent = strip_ansi(render_effects_panel(session, session.captainA, focus="opp"))
+		assert "7/20" not in opponent and "Keen Eye" not in opponent
+		assert "35%" in opponent and "Bulbasaur" not in opponent
+
+
+def test_linear_status_uses_each_doubles_position_and_plain_text():
+	"""Retain readable state for all four physical cells, including a vacancy."""
+	own, foe = _mon("Flabébé"), _mon("Pidgey")
+	partner = _mon("A very long spaced nickname", ability="Static")
+	session = _session(own, foe)
+	session.captainA.db = SimpleNamespace(ui_mode="sr")
+	session.data = SimpleNamespace(turndata=SimpleNamespace(positions={
+		"A1": SimpleNamespace(pokemon=own), "A2": SimpleNamespace(pokemon=partner),
+		"B1": SimpleNamespace(pokemon=foe), "B2": SimpleNamespace(pokemon=None),
+	}))
+	panel = render_effects_panel(session, session.captainA, total_width=40)
+	assert all(label in panel for label in ("A1", "A2", "B1", "B2", "Empty cell", "Static", "10/20", "50%"))
+	assert "Flabébé" in panel and "A very long spaced nickname" in panel
+	assert all(symbol not in panel for symbol in ("┌", "─", "█", "|n", "⏱"))
+	assert max(map(len, panel.splitlines())) <= 40
+
+
 def test_effects_panel_reads_item_ability_stages_and_volatiles() -> None:
 	player_mon = _mon(
 		"Bulbasaur",

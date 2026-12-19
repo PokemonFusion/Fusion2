@@ -106,6 +106,32 @@ def test_render_session_shows_location_map_exits_and_objectives(monkeypatch):
     assert "Map:" in text
     assert "Exits: east, north, south" in text
     assert "[ ] Reach the Old Tree." in text
+    assert "+adventure/choose wild\n+adventure/choose trainer" in text
+
+
+@pytest.mark.parametrize("columns", [40, 80, 120])
+def test_linear_adventure_includes_actions_and_spoken_progress(columns):
+    """Keep fork choices, completed steps and returns legible without the map."""
+    player = DummyPlayer()
+    player.ndb.cols = columns
+    player.db.ui_mode = "sr"
+    session = types.SimpleNamespace(
+        template_key="alpha_meadow", metadata={"template_version": 2},
+        current_node="tall_grass", objective_progress={"reach_old_tree": 1},
+    )
+    text = renderer.render_session(session, player)
+    assert "Map:" not in text and "[ ]" not in text and "----" not in text
+    assert "Done: Reach the Old Tree." in text
+    assert "Not done: Search the Old Tree." in text
+    assert text.index("Exits:") < text.index("+adventure/choose wild") < text.index("Objectives:")
+    assert "+adventure/choose trainer" in text
+    assert max(map(len, text.splitlines())) <= columns
+    session.current_node = "small_pond"
+    assert "\n+adventure/search\n" in renderer.render_session(session, player)
+    session.metadata["return_pending"] = True
+    pending = renderer.render_session(session, player)
+    assert "+adventure/search" not in pending and "+adventure/leave" in pending
+    assert "Map:" in renderer.render_session(session, DummyPlayer())
 
 
 def test_render_for_room_uses_matching_active_session(monkeypatch):

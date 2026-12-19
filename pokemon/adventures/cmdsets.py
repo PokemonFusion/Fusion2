@@ -37,7 +37,7 @@ class AdventureMoveCommand(Command):
         result = move_session(self.caller, self.direction)
         self.caller.msg(result.message)
         if result.ok and result.session is not None:
-            self.caller.msg(render_session(result.session))
+            self.caller.msg(render_session(result.session, self.caller))
 
 
 class CmdAdventureNorth(AdventureMoveCommand):

@@ -36,6 +36,20 @@ class ShopPurchaseCases(unittest.TestCase):
         self.reply("back")
         self.reply("q")
 
+    def test_screen_reader_menu_uses_real_keys_and_plain_prompts(self):
+        """Buy, return and exit using the exact keys announced by the store."""
+        self.stock()
+        self.player.db.ui_mode = "sr"
+        self.command("store")
+        text = "\n".join(map(str, self.player.messages))
+        for phrase in ("1. Buy items", "2. Sell items", "quit. Leave", "q to quit"):
+            self.assertIn(phrase, text)
+        self.assertNotIn("╔", text)
+        self.reply("1")
+        self.reply("back")
+        self.reply("quit")
+        self.assertIn("Thanks for visiting", "\n".join(map(str, self.player.messages)))
+
     def test_menu_purchase_reload_and_legal_repeat(self):
         """Each deliberate purchase spends exact money/stock and credits one copy."""
         self.stock(2)
@@ -130,7 +144,123 @@ class ShopPurchaseCases(unittest.TestCase):
         with self.assertRaises(ShopPurchaseError):
             ShopPurchase(self.player).buy("Potion", 1)
 
-    def race(self, players):
+    def sell(self, text="Potion 1"):
+        """Submit the ordinary resale menu, including its back and exit options."""
+        self.command("store")
+        self.reply("2")
+        self.reply(text)
+        self.reply("back")
+        self.reply("q")
+
+    def test_unpriced_sale_cannot_consume_items_or_create_free_stock(self):
+        """No implicit zero-price listing for a player-supplied item name."""
+        self.stock()
+        self.player.trainer.add_item("Ether", 1)
+        before = self.state()
+        self.sell("Ether 1")
+        self.assertEqual(self.state(), before)
+
+    def test_failed_sale_credit_rolls_back_wallet_bag_and_stock(self):
+        """A failure after actual wallet credit must not grant free money."""
+        self.stock()
+        self.player.trainer.add_item("Potion", 1)
+        before = self.state()
+        original = Trainer.add_money
+
+        def fail_after_credit(trainer, amount):
+            """Fault immediately after the wallet UPDATE."""
+            original(trainer, amount)
+            raise RuntimeError("post-credit fixture")
+
+        with patch.object(Trainer, "add_money", fail_after_credit):
+            self.sell()
+        self.assertEqual(self.state(), before)
+        self.assertFalse(any("You sold" in str(message) for message in self.player.messages))
+
+    def test_menu_does_not_settle_changed_prices(self):
+        """Review a changed offer before either buying or selling."""
+        self.player.trainer.add_item("Potion", 1)
+        for option in ("1", "2"):
+            with self.subTest(option=option):
+                self.stock(2)
+                self.command("store")
+                self.reply(option)
+                self.stock(2, 600)
+                before = self.state()
+                self.reply("Potion 1")
+                self.reply("back")
+                self.reply("q")
+                self.assertEqual(self.state(), before)
+
+    def test_old_prompt_cannot_authorize_another_room_or_character(self):
+        """Changing identity invalidates both sides of the original quote."""
+        self.stock(2)
+        self.player.trainer.add_item("Potion", 1)
+        before = self.state()
+        service = ShopPurchase(self.player)
+        for field in ("room", "customer"):
+            quote = {"room": self.room.pk, "customer": self.player.pk, "prices": {"Potion": 300}}
+            quote[field] += 1
+            for action in (service.sell, service.buy):
+                with self.assertRaisesRegex(ShopPurchaseError, "offer changed"):
+                    action("Potion", 1, quote=quote)
+                self.assertEqual(self.state(), before)
+
+    def test_resale_is_atomic_with_stock_and_outer_transaction(self):
+        """Stock faults, parent rollback and wallet limits leave the last copy intact."""
+        from django.db import transaction
+
+        self.stock(1, 301)
+        self.player.trainer.add_item("Potion", 1)
+        before = self.state()
+        service = ShopPurchase(self.player)
+        with patch.object(ShopPurchase, "write_stock", side_effect=RuntimeError("stock fault")):
+            self.sell()
+        self.assertEqual(self.state(), before)
+        with transaction.atomic():
+            service.sell("Potion", 1)
+            self.assertFalse(any("You sold" in str(message) for message in self.player.messages))
+            transaction.set_rollback(True)
+        self.assertEqual(self.state(), before)
+        Trainer.objects.filter(pk=self.player.trainer.pk).update(money=2_147_483_647)
+        capped = self.state()
+        self.sell()
+        self.assertEqual(self.state(), capped)
+        Trainer.objects.filter(pk=self.player.trainer.pk).update(money=before["wallet"])
+        self.sell()
+        self.assertEqual(self.state()["wallet"], before["wallet"] + 150)
+        self.assertEqual(self.state()["stock"]["Potion"]["quantity"], 2)
+        self.assertEqual(self.player.trainer.get_item_quantity("Potion"), 0)
+
+    def test_resale_rechecks_permissions_and_item_count(self):
+        """Do not consume the seller's item after a shop closes or disables resale."""
+        self.stock()
+        self.player.trainer.add_item("Potion", 1)
+        before = self.state()
+        service = ShopPurchase(self.player)
+        for amount in (0, -1, True, 2, 10**30):
+            with self.assertRaises(ShopPurchaseError):
+                service.sell("Potion", amount)
+        self.room.db.store_buy_only = True
+        with self.assertRaises(ShopPurchaseError):
+            service.sell("Potion", 1)
+        self.room.db.store_buy_only = False
+        self.room.db.is_item_shop = False
+        with self.assertRaises(ShopPurchaseError):
+            service.sell("Potion", 1)
+        self.assertEqual(self.state(), before)
+
+    def test_two_sellers_competing_for_one_copy_get_one_payment(self):
+        """A duplicate submission can transfer the last copy only once."""
+        self.stock(0)
+        self.player.trainer.add_item("Potion", 1)
+        before = self.state()
+        self.assertEqual(sum(self.race([self.player, self.player], selling=True)), 1)
+        self.assertEqual(self.state()["wallet"], before["wallet"] + 150)
+        self.assertEqual(self.state()["stock"]["Potion"]["quantity"], 1)
+        self.assertEqual(self.player.trainer.get_item_quantity("Potion"), 0)
+
+    def race(self, players, *, selling=False):
         """Contend for the same final stock through independent SQL connections."""
         from django.db import close_old_connections
 
@@ -142,7 +272,9 @@ class ShopPurchaseCases(unittest.TestCase):
             try:
                 barrier.wait(timeout=10)
                 try:
-                    ShopPurchase(player).buy("Potion", 1)
+                    service = ShopPurchase(player)
+                    action = service.sell if selling else service.buy
+                    action("Potion", 1)
                     return True
                 except ShopPurchaseError:
                     return False

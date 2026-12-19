@@ -121,9 +121,12 @@ class BattleRecoveryCases(unittest.TestCase):
                 pass
         self.assertFalse(session.battle._rewards_granted)
         self.assertEqual(self.wallet(), before)
-        self.assertFalse(any("received ₽" in str(message) for message in self.player.messages))
-        session.battle.handle_end_of_battle_rewards(winner)
+        self.assertFalse(any("for winning!" in str(message) for message in self.player.messages))
+        with patch.object(session.battle, "log_action", wraps=session.battle.log_action) as announce:
+            session.battle.handle_end_of_battle_rewards(winner)
         self.assertGreater(self.wallet(), before)
+        expected = f"received ${self.wallet() - before} for winning!"
+        self.assertEqual(sum(expected in str(call) for call in announce.call_args_list), 1)
 
     def test_prize_replay_after_rebuild_pays_once(self):
         """A fresh engine cannot turn an already committed prize into a new payment."""

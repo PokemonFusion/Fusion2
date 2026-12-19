@@ -1,10 +1,10 @@
-"""Atomic purchases for persistent ordinary item-shop customers."""
+"""Atomic purchases and resales for persistent item-shop customers."""
 
 from collections.abc import Mapping
 
 
 class ShopPurchaseError(ValueError):
-    """A purchase was refused without committing stock, money or inventory."""
+    """A transaction was refused without committing stock, money or inventory."""
 
 
 class ShopPurchase:
@@ -43,15 +43,23 @@ class ShopPurchase:
         if changed != 1:
             raise ShopPurchaseError("The store inventory is unavailable.")
 
-    def buy(self, name, amount):
-        """Commit one fresh finite-stock purchase, or leave every resource unchanged."""
+    def buy(self, name, amount, *, quote=None):
+        """Buy at the displayed price, using fresh stock and wallet balances."""
+        self._settle(name, amount, selling=False, quote=quote)
+
+    def sell(self, name, amount, *, quote=None):
+        """Return owned items to a participating store for half its unit price."""
+        self._settle(name, amount, selling=True, quote=quote)
+
+    def _settle(self, name, amount, *, selling, quote):
+        """Serialize both directions on the same room, trainer and inventory rows."""
         from django.db import connection, transaction
         from evennia.objects.models import ObjectDB
         from pokemon.models.trainer import Trainer
         from pokemon.services.battle_rewards import BattleRewards
 
         if type(amount) is not int or amount <= 0:
-            raise ShopPurchaseError("You must purchase a positive whole number of items.")
+            raise ShopPurchaseError("Enter a positive whole number of items.")
         room = self.room
         if room is None or not getattr(room, "pk", None):
             raise ShopPurchaseError("There is no store here.")
@@ -61,26 +69,45 @@ class ShopPurchase:
                 if (getattr(self.caller.location, "pk", None) != room.pk
                         or BattleRewards.stored_attribute(room, "is_item_shop") is not True):
                     raise ShopPurchaseError("There is no store here.")
+                if selling and BattleRewards.stored_attribute(room, "store_buy_only"):
+                    raise ShopPurchaseError("This counter does not buy items.")
                 raw = BattleRewards.stored_attribute(room, "store_inventory", default={})
                 if not isinstance(raw, Mapping):
                     raise ShopPurchaseError("The store inventory is unavailable.")
                 matches = [key for key in raw if isinstance(key, str) and key.casefold() == name.casefold()]
                 if len(matches) != 1 or not isinstance(raw[matches[0]], Mapping):
+                    if selling:
+                        raise ShopPurchaseError("This store has no resale price for that item.")
                     raise ShopPurchaseError("The store doesn't have that many.")
                 key, offer = matches[0], raw[matches[0]]
                 price, quantity = offer.get("price"), offer.get("quantity")
                 if type(price) is not int or price < 0 or type(quantity) is not int or quantity < 0:
                     raise ShopPurchaseError("The store offer is unavailable.")
-                if quantity < amount:
+                if quote is not None and (quote["room"] != room.pk or quote["customer"] != self.caller.pk
+                                          or quote["prices"].get(key) != price):
+                    raise ShopPurchaseError("The offer changed. Review the current prices and try again.")
+                if not selling and quantity < amount:
                     raise ShopPurchaseError("The store doesn't have that many.")
                 trainer = Trainer.objects.select_for_update().get(user_id=self.caller.pk)
-                if not trainer.spend_money(price * amount):
-                    raise ShopPurchaseError("You can't afford that.")
-                trainer.add_item(key, amount)
+                if selling:
+                    total = (price // 2) * amount
+                    if not total:
+                        raise ShopPurchaseError("This store has no resale price for that item.")
+                    if not trainer.remove_item(key, amount):
+                        raise ShopPurchaseError("You don't have enough of that item.")
+                    trainer.add_money(total)
+                    quantity += amount
+                    message = f"You sold {amount} x {key} for ${total}."
+                else:
+                    total = price * amount
+                    if not trainer.spend_money(total):
+                        raise ShopPurchaseError("You can't afford that.")
+                    trainer.add_item(key, amount)
+                    quantity -= amount
+                    message = f"You purchase {amount} x {key} for ${total}."
                 store = {item: dict(value) if isinstance(value, Mapping) else value for item, value in raw.items()}
-                store[key] = {**dict(offer), "quantity": quantity - amount}
+                store[key] = {**dict(offer), "quantity": quantity}
                 self.write_stock(room, store)
-                message = f"You purchase {amount} x {key} for ${price * amount}."
 
                 def publish():
                     """Publish inventory/currency state and success only after outer commit."""

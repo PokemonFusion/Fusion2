@@ -199,10 +199,12 @@ class CmdEffects(Command):
         if not AdventurePrivacy.battle_access(target, caller):
             caller.msg("Battle not found. Try +status list.")
             return
+        from pokemon.battle.interface import get_battle_ui_width
+
         panel = render_effects_panel(
             target,
             caller,
-            total_width=78,
+            total_width=get_battle_ui_width(caller),
             brief=self.flags["brief"],
             focus=self.flags["focus"],
         )
