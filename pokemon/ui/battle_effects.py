@@ -27,6 +27,7 @@ from pokemon.ui.battle_render import (
 	viewer_prefers_ascii_symbols,
 )
 from pokemon.ui.box_utils import render_box
+from pokemon.ui.compact_battle import BattleText, CompactBattleRenderer, screen_reader
 
 # ---------------------------------------------------------------------------
 # Small helpers
@@ -428,24 +429,36 @@ class EffectsAdapter:
 		return getattr(getattr(self.session, "captainB", None), "active_pokemon", None)
 
 	def pokemon_entries(self, focus):
-		"""Bind Multi effects to physical cells and each exact owning character."""
+		"""Filter visible cells without granting ownership through the focus option."""
 		role = self.viewer_role()
 		if getattr(self.state, "multi", None):
 			entries = []
 			for part in sorted(self.battle.participants, key=lambda part: part.field_position):
-				owns = self.viewer == part.player
+				owns = self.viewer is not None and self.viewer == part.player
 				if focus == "me" and not owns:
 					continue
 				if focus == "opp" and (role == "W" or part.team == role):
 					continue
 				mon = next(iter(part.active), None)
 				heading = f"{part.field_position}: {part.name}"
-				entries.append((mon, part.team, owns, owns, heading))
+				entries.append((mon, part.team, owns, heading))
 			return entries
-		return [
-			(self.monA(), "A", role in ("A", "W") and focus != "opp" or focus == "me" and role == "A", role == "A", ""),
-			(self.monB(), "B", role in ("B", "W") and focus != "me" or focus == "opp" and role in ("A", "B"), role == "B", ""),
-		]
+		data = getattr(self.session, "data", None) or self.data
+		positions = getattr(getattr(data, "turndata", None), "positions", {}) or {}
+		cells = {key: cell.pokemon for key, cell in positions.items()
+				 if key in ("A1", "A2", "B1", "B2") and hasattr(cell, "pokemon")}
+		if not any(mon is not None for mon in cells.values()):
+			cells = {"A1": self.monA(), "B1": self.monB()}
+		entries = []
+		for label, mon in sorted(cells.items()):
+			side = label[0]
+			owns = role == side
+			if focus == "me" and not owns:
+				continue
+			if focus == "opp" and (role == "W" or owns):
+				continue
+			entries.append((mon, side, owns, label))
+		return entries
 
 	# ---- Field/global ----
 	def field_timers(self) -> List[Tuple[str, int | None, int | None]]:
@@ -576,6 +589,40 @@ class EffectsAdapter:
 # ---------------------------------------------------------------------------
 
 
+def _linear_effects(ad, width, brief, focus):
+	"""Present public effects and controller-only values in spoken reading order."""
+	text = BattleText(width, accessible=True)
+
+	def effects(values):
+		"""Read durations without the visual timer glyph."""
+		return ", ".join(value.removeprefix("⏱ ") for value in values) or "None"
+
+	text.add(f"{ad.title()}  Turn: {ad.turn()}")
+	text.add("Field: " + effects(_timer_chip(*timer) for timer in ad.field_timers()))
+	for side in ("A", "B"):
+		timers, hazards = ad.side_data(side)
+		text.add(f"Side {side}: " + effects(_timer_chip(*timer) for timer in timers))
+		text.add("Hazards: " + _hazards_line(hazards).replace("×", " times "))
+	if brief:
+		return text.render()
+	for mon, side, owns, heading in ad.pokemon_entries(focus):
+		text.add(heading)
+		if mon is None:
+			text.add("Empty cell")
+			continue
+		text.add(f"{display_name(mon)}, level {getattr(mon, 'level', '?')}")
+		hp, maximum = getattr(mon, "hp", 0) or 0, getattr(mon, "max_hp", 0) or 0
+		public_hp = f"{round(100 * hp / maximum)}%" if maximum else "Unknown"
+		text.add(f"HP: {hp}/{maximum}" if owns else f"HP: {public_hp}")
+		text.add("Status: " + (CompactBattleRenderer.status_label(mon) or "OK"))
+		item = _reveal(_pokemon_item_name(mon), bool(getattr(mon, "item_revealed", False)), owns)
+		text.add(f"Item: {item}")
+		text.add(f"Ability: {ad.ability_display(mon, side, owns)}")
+		text.add("Stages: " + _stages_line(getattr(mon, "boosts", {})).replace("—", "None"))
+		text.add("Effects: " + effects(_pokemon_effects(mon)))
+	return text.render()
+
+
 def render_effects_panel(
 	session,
 	viewer,
@@ -586,6 +633,8 @@ def render_effects_panel(
 ) -> str:
 	"""Render the full effects panel. `focus` can be "me" or "opp" to limit Pokémon section."""
 	ad = EffectsAdapter(session, viewer)
+	if screen_reader(viewer):
+		return _linear_effects(ad, total_width, brief, focus)
 	ascii_symbols = viewer_prefers_ascii_symbols(viewer)
 
 	inner = max(40, total_width - 2)
@@ -620,8 +669,7 @@ def render_effects_panel(
 	# --- Pokémon ---
 	if not brief:
 		rows.append(rpad("─ On-Field Pokémon " + ("─" * max(0, inner - 20)), inner))
-		role = ad.viewer_role()
-		for mon, pokemon_side, self_side, is_self, heading in ad.pokemon_entries(focus):
+		for mon, pokemon_side, is_self, heading in ad.pokemon_entries(focus):
 			if heading:
 				rows.append(rpad(heading, inner))
 			if not mon:
@@ -645,7 +693,7 @@ def render_effects_panel(
 			line1 = name_color if ansi_len(f"{name_color}  {chips}") > inner else f"{name_color}  {chips}"
 			rows.append(rpad(line1, inner))
 			# HP
-			rows.append(rpad(fmt_hp_line(mon, inner, show_abs=self_side if role != "W" else self_side), inner))
+			rows.append(rpad(fmt_hp_line(mon, inner, show_abs=is_self), inner))
 			# Item/Ability with reveal
 			item = _reveal(_pokemon_item_name(mon), bool(getattr(mon, "item_revealed", False)), is_self)
 			abil = ad.ability_display(mon, pokemon_side, is_self)

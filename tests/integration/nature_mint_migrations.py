@@ -168,7 +168,9 @@ class MintMigrationRehearsal:
 
         executor = MigrationExecutor(connection)
         targets = executor.loader.graph.leaf_nodes()
-        assert ("pokemon", "0059_owned_trained_stat_nature") in targets
+        leaves = executor.loader.graph.leaf_nodes("pokemon")
+        assert len(leaves) == 1, leaves
+        assert ("pokemon", "0059_owned_trained_stat_nature") in executor.loader.graph.forwards_plan(leaves[0])
         seed, pair_ids, before = None, None, None
         if self.scenario != "fresh":
             executor.migrate(BASELINE)
@@ -270,7 +272,10 @@ class MintMigrationRehearsal:
         if self.scenario == "paid-reverse-refusal":
             trained_before = self.snapshot(current)
             try:
-                MigrationExecutor(connection).migrate(BASELINE)
+                # Django commits each migration separately. Keep newer schema
+                # changes inside the same disposable refusal probe as 0059.
+                with transaction.atomic():
+                    MigrationExecutor(connection).migrate(BASELINE)
             except RuntimeError as error:
                 assert "data-preserving plan" in str(error)
             else:

@@ -49,10 +49,22 @@ def node_start(caller, raw_input=None):
     return text, options
 
 
-def node_buy(caller, raw_input=None):
+def _offer_input(caller, store, node):
+    """Keep the viewed prices and identities with this menu prompt only."""
+    quote = {
+        "room": getattr(caller.location, "pk", None),
+        "customer": getattr(caller, "pk", None),
+        "prices": {key: offer.get("price") for key, offer in store.items()},
+    }
+    return [{"key": "_default", "goto": (node, {"quote": quote})}]
+
+
+def node_buy(caller, raw_input=None, **kwargs):
     """Handle purchasing items from the store."""
 
     room = caller.location
+    if room is None:
+        return node_start(caller)
     store = room.db.store_inventory or {}
     trainer = getattr(caller, "trainer", None)
     if not trainer:
@@ -67,7 +79,7 @@ def node_buy(caller, raw_input=None):
             lines.append(f"  {item} - ${price} ({qty} in stock)")
         lines.append("Enter '<item> <amount>' to buy or 'back'.")
         text = "\n".join(lines)
-        return text, [{"key": "_default", "goto": "node_buy"}]
+        return text, _offer_input(caller, store, "node_buy")
 
     command = raw_input.strip()
     if command.lower() == "back":
@@ -85,7 +97,7 @@ def node_buy(caller, raw_input=None):
 
     if ShopPurchase.supports(caller):
         try:
-            ShopPurchase(caller).buy(item_name, amount)
+            ShopPurchase(caller).buy(item_name, amount, quote=kwargs.get("quote"))
         except ShopPurchaseError as error:
             caller.msg(str(error))
         except Exception:
@@ -124,10 +136,12 @@ def node_buy(caller, raw_input=None):
     return node_buy(caller)
 
 
-def node_sell(caller, raw_input=None):
+def node_sell(caller, raw_input=None, **kwargs):
     """Handle selling items back to the store."""
 
     room = caller.location
+    if room is None:
+        return node_start(caller)
     if getattr(room.db, "store_buy_only", False):
         caller.msg("This counter only sells its authored finite stock; it does not buy items.")
         return node_start(caller)
@@ -138,12 +152,23 @@ def node_sell(caller, raw_input=None):
         return node_start(caller)
 
     if not raw_input:
-        lines = ["|wYour inventory|n"]
-        for entry in trainer.list_inventory():
+        from pokemon.names import normalize_name
+
+        lines = ["|wItems this store buys|n"]
+        inventory = list(trainer.list_inventory())
+        owned = {normalize_name(entry.item_name) for entry in inventory}
+        for name, data in store.items():
+            price = data.get("price")
+            if normalize_name(name) in owned and type(price) is int and price >= 2:
+                lines.append(f"  {name} - ${price // 2} each")
+        if len(lines) == 1:
+            lines.append("You have no items this store buys. Type back to return.")
+        lines.append("|wYour inventory|n")
+        for entry in inventory:
             lines.append(f"  {entry.item_name.title()} x{entry.quantity}")
         lines.append("Enter '<item> <amount>' to sell or 'back'.")
         text = "\n".join(lines)
-        return text, [{"key": "_default", "goto": "node_sell"}]
+        return text, _offer_input(caller, store, "node_sell")
 
     command = raw_input.strip()
     if command.lower() == "back":
@@ -157,12 +182,27 @@ def node_sell(caller, raw_input=None):
         caller.msg("You must sell at least one item.")
         return node_sell(caller)
 
+    from pokemon.services.item_shop import ShopPurchase, ShopPurchaseError
+
+    if ShopPurchase.supports(caller):
+        try:
+            ShopPurchase(caller).sell(item_name, amount, quote=kwargs.get("quote"))
+        except ShopPurchaseError as error:
+            caller.msg(str(error))
+        except Exception:
+            caller.msg("Sale failed. Check your wallet and inventory before trying again.")
+        return node_sell(caller)
+
     if not trainer.has_item(item_name, amount):
         caller.msg("You don't have enough of that item.")
         return node_sell(caller)
 
     store_key, data = _normalize_store_key(store, item_name)
-    price = (data or {}).get("price", 0) // 2
+    unit = (data or {}).get("price")
+    if type(unit) is not int or unit < 2:
+        caller.msg("This store has no resale price for that item.")
+        return node_sell(caller)
+    price = unit // 2
     total = price * amount
 
     if not caller.remove_item(item_name, amount):
@@ -181,10 +221,6 @@ def node_sell(caller, raw_input=None):
         caller.msg("Something went wrong adding money; sale was rolled back.")
         return node_sell(caller)
 
-    if store_key is None:
-        store_key = item_name
-        data = {"price": price * 2, "quantity": 0}
-    data.setdefault("price", price * 2)
     data["quantity"] = data.get("quantity", 0) + amount
     store[store_key] = data
     room.db.store_inventory = store

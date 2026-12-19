@@ -68,9 +68,22 @@ class FusionTransitions:
         return str(active) if active else None, kind, forms
 
     def inspect(self):
-        """Return references and exact custody problems without repairing anything."""
-        with locked_owners((self.actor_id,)) as (characters, storages, trainers):
-            return self._state(characters[self.actor_id], storages[self.actor_id], trainers[self.actor_id])
+        """Inspect a snapshot without writer locks. Repairs recheck under lock."""
+        from django.db import connection
+        from pokemon.models.storage import UserStorage
+        from pokemon.models.trainer import Trainer
+
+        standalone = connection.get_autocommit()
+        with transaction.atomic():
+            if standalone and connection.vendor == "postgresql":
+                with connection.cursor() as cursor:
+                    cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            try:
+                storage = UserStorage.objects.get(user_id=self.actor_id)
+                trainer = Trainer.objects.get(user_id=self.actor_id)
+            except (UserStorage.DoesNotExist, Trainer.DoesNotExist) as error:
+                raise FusionError("Inspection requires an existing trainer and storage.") from error
+            return self._state(self.character, storage, trainer)
 
     def _state(self, character, storage, trainer):
         """Inspect malformed, missing, foreign and unreferenced reservations safely."""

@@ -70,6 +70,35 @@ class NecrozmaLifecycleCases(unittest.TestCase):
             "operations": list(NecrozmaOperation.objects.filter(storage=self.storage).order_by("pk").values()),
         })
 
+    def test_operational_audits_accept_combined_custody_and_report_missing_history(self):
+        """Current audits must inspect a native pair without changing its state."""
+        from io import StringIO
+
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        self.combine()
+        before = self.snapshot()
+        commands = ("audit_pokemon_transfers", "audit_pokemon_daycare", "audit_pokemon_breeding")
+        for name in commands:
+            output = StringIO()
+            with self.subTest(command=name):
+                call_command(name, stdout=output)
+                self.assertNotIn("invalid_shape", output.getvalue())
+        self.assertEqual(before, self.snapshot())
+        self.separate()
+        with transaction.atomic():
+            NecrozmaResource.objects.filter(host=self.host).delete()
+            after = self.snapshot()
+            for name in commands:
+                output = StringIO()
+                with self.subTest(command=name):
+                    with self.assertRaises(CommandError):
+                        call_command(name, stdout=output)
+                    self.assertIn("necrozma_missing_history_resource", output.getvalue())
+            self.assertEqual(after, self.snapshot())
+            transaction.set_rollback(True)
+
     def test_dusk_preserves_two_rows_genetics_status_and_displaced_pp(self):
         before = self.snapshot()
         operation, result = self.combine()

@@ -32,9 +32,23 @@ def audit_ownership_v1(apps, using="default"):
 def audit_ownership_v2(apps, using="default"):
     """Extend v1 for Daycare without changing historical migration validation."""
     from pokemon.services.placement_audit import audit_placements_v2
-    from pokemon.services.market_audit import audit_market_v1
 
     yield from audit_placements_v2(apps, using)
+    yield from _audit_claims(apps, using)
+
+
+def audit_ownership_v3(apps, using="default"):
+    """Check current native companion custody as well as transfer claims."""
+    from pokemon.services.placement_audit import audit_placements_v3
+
+    yield from audit_placements_v3(apps, using)
+    yield from _audit_claims(apps, using)
+
+
+def _audit_claims(apps, using):
+    """Keep market, trade and Daycare claim checks shared from migration 0052 onward."""
+    from pokemon.services.market_audit import audit_market_v1
+
     yield from audit_market_v1(apps, using)
     valid_daycare = {str(row["pokemon_id"]) for row in apps.get_model("pokemon", "PokemonReservation").objects.using(using)
         .filter(kind="daycare", pokemon__placement__location_type="daycare").values()}

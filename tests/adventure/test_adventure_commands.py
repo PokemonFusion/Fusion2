@@ -79,7 +79,7 @@ def test_adventure_start_command_attaches_movement_cmdset(monkeypatch):
         return AdventureActionResult(True, "Started Alpha Meadow Survey.", fake_session)
 
     monkeypatch.setattr(commands, "start_session", fake_start)
-    monkeypatch.setattr(commands, "render_session", lambda session: "rendered adventure")
+    monkeypatch.setattr(commands, "render_session", lambda session, viewer: "rendered adventure")
 
     caller = _run_cmd({"start"}, "alpha_meadow")
 
@@ -161,7 +161,7 @@ def test_adventure_choose_starts_authored_encounter(monkeypatch):
 def test_adventure_look_renders_current_completed_session(monkeypatch):
     fake_session = types.SimpleNamespace(template_key="alpha_meadow", state="completed")
     monkeypatch.setattr(commands, "get_current_session_for_player", lambda caller: fake_session)
-    monkeypatch.setattr(commands, "render_session", lambda session: "rendered completed adventure")
+    monkeypatch.setattr(commands, "render_session", lambda session, viewer: "rendered completed adventure")
 
     caller = _run_cmd({"look"})
 

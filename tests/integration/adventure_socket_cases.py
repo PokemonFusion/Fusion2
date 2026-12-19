@@ -37,7 +37,8 @@ class SocketAcceptance:
         from psycopg2.extensions import parse_dsn
 
         self.database = IsolatedPostgres()
-        self.root = REPO.parent / ".codex-artifacts" / "adventure-socket" / ("socket-" + secrets.token_hex(6))
+        artifacts = REPO.parent / ".codex-artifacts" / "adventure-socket"
+        self.root = Path(os.environ.get("PF2_SOCKET_ARTIFACTS", artifacts)) / ("socket-" + secrets.token_hex(6))
         self.root.mkdir(parents=True)
         self.telnet_port, self.amp_port = free_port(), free_port()
         self.children, self.streams, self.clients = [], [], []
@@ -235,16 +236,27 @@ class SocketAcceptance:
         self.check("board lists Alpha Meadow", "alpha_meadow" in self.send(a, "+adventure/board"))
         self.check("mission info shows replay policy",
                    "no entry fee, cooldown" in self.send(a, "+adventure/info alpha_meadow"))
-        self.send(a, "+adventure/take alpha_meadow")
+        self.send(a, "+uimode screenreader")
+        sheet = self.send(a, "+sheet")
+        self.check("linear trainer card has labels without visual borders",
+                   "Trainer Card" in sheet and "Inventory:" in sheet and "┌" not in sheet and "----" not in sheet)
+        entry = self.send(a, "+adventure/take alpha_meadow")
+        self.check("linear take labels progress without map symbols",
+                   "Map:" not in entry and "Not done: Reach the Old Tree." in entry)
         session = AdventureSession.objects.get(leader=owner, holds_instance=True)
         self.check("new take pins mission revision 2", session.metadata["template_version"] == 2)
-        self.send(a, "north")
+        fork = self.send(a, "north")
+        self.check("cardinal movement displays both typed routes in linear mode",
+                   "Map:" not in fork and "+adventure/choose wild" in fork and "+adventure/choose trainer" in fork)
         self.send(a, "east")
         self.check("pond clue leads uphill to the Old Tree", "burrow mouths" in self.send(a, "+adventure/search"))
         self.send(a, "west")
         self.send(a, "+adventure/choose wild", seconds=1.5)
         original_battle = attr(owner, "battle_id")
         self.check("wild encounter launched through socket", bool(original_battle))
+        effects = self.send(a, "+status")
+        self.check("linear status names both cells without box drawing",
+                   all(word in effects for word in ("A1", "B1", "HP:", "Status:")) and "┌" not in effects)
         state = AdventureSession.objects.values("current_node", "objective_progress", "metadata").get(pk=session.pk)
         encounters = list(EncounterPokemon.objects.values_list("pk", flat=True))
         for command in ("north", "+adventure/search", "+adventure/start alpha_meadow", "+adventure/choose trainer", "+adventure/leave"):
@@ -281,13 +293,16 @@ class SocketAcceptance:
         a = self.login(credentials[0], owner)
         self.check("reconnect retained original wild battle", attr(owner, "battle_id") == original_battle
                    and list(EncounterPokemon.objects.values_list("pk", flat=True)) == encounters)
+        self.check("linear objectives persist after reconnect",
+                   "Not done: Search the Old Tree." in self.send(a, "+adventure/objectives"))
         for _ in range(20):
             if not attr(owner, "battle_id"):
                 break
             self.send(a, "+attack Water Gun", seconds=0.9)
         self.check("wild battle finished normally", not attr(owner, "battle_id"))
         self.send(a, "north")
-        self.send(a, "+adventure/search")
+        self.check("search labels the completed objective in linear mode",
+                   "Done: Search the Old Tree." in self.send(a, "+adventure/search"))
         self.send(a, "south")
         self.check("the surveyor sees the first-clear Potion on filing the notes",
                    "First-clear reward: Potion x1" in self.send(a, "south"))

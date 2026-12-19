@@ -85,3 +85,14 @@ def test_item_store_sell_restores_item_when_money_add_fails():
     assert trainer.inventory == {"potion": 2}
     assert caller.location.db.store_inventory["Potion"]["quantity"] == 1
     assert caller.messages[-1] == "Something went wrong adding money; sale was rolled back."
+
+
+def test_store_with_no_resale_price_never_takes_an_item():
+    """A missing or zero payout cannot create free stock in a menu simulation."""
+    for store in ({}, {"Ether": {"price": 1, "quantity": 0}}):
+        trainer = FakeTrainer(money=12, inventory={"ether": 1})
+        caller = FakeCaller(trainer, store)
+        item_store.node_sell(caller, "Ether 1")
+        assert trainer.money == 12 and trainer.has_item("ether")
+        assert "no resale price" in caller.messages[-1]
+        assert not store or store["Ether"]["quantity"] == 0

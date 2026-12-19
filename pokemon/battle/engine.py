@@ -1503,7 +1503,7 @@ class RewardService:
                 return
             battle._rewards_granted = True
             if claimed:
-                battle.log_action(f"{getattr(recipient, 'key', 'Player')} received ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â½{prize_money} for winning!")
+                battle.log_action(f"{getattr(recipient, 'key', 'Player')} received ${prize_money} for winning!")
             return
         trainer = getattr(recipient, "trainer", None)
         if trainer and hasattr(trainer, "add_money"):
@@ -1515,7 +1515,7 @@ class RewardService:
 
         if hasattr(battle, "log_action"):
             battle.log_action(
-                f"{getattr(recipient, 'key', 'Player')} received ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â½{prize_money} for winning!"
+                f"{getattr(recipient, 'key', 'Player')} received ${prize_money} for winning!"
             )
 
         battle._rewards_granted = True

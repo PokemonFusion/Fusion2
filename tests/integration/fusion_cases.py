@@ -387,7 +387,11 @@ class FusionCases(unittest.TestCase):
         self.player.db.fusion_kind = "permanent"
         before = self.snapshot()
         output = StringIO()
-        call_command("audit_fusion_state", str(self.player.pk), stdout=output)
+        from django.db import connection, transaction
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute("SET TRANSACTION READ ONLY")
+            call_command("audit_fusion_state", str(self.player.pk), stdout=output)
         state = json.loads(output.getvalue())
         self.assertEqual(self.snapshot(), before)
         with self.assertRaises(CommandError):

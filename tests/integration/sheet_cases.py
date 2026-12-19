@@ -105,6 +105,30 @@ class SheetCases(unittest.TestCase):
         self.assertFalse(can_view_private_fields(foreign, owner))
         self.assertEqual(visible_profile_fields(owner, foreign), {})
 
+    def test_rendering_navigation_never_rewrites_account_characters(self):
+        """An active web puppet and the character dropdown must be read-only."""
+        from django.db import connection, transaction
+
+        for selected, expected in ((None, None), (self.alt.pk, self.alt), (self.other.pk, None)):
+            request = RequestFactory().get('/mysheet/')
+            request.user = self.player.account
+            request.session = {'puppet': selected}
+            with transaction.atomic():
+                with connection.cursor() as cursor:
+                    cursor.execute("SET TRANSACTION READ ONLY")
+                response = MySheetView.as_view()(request)
+                response.render()
+            html = response.content.decode()
+            from django.urls import reverse
+            from django.utils.text import slugify
+            target = reverse("character-puppet", kwargs={"slug": slugify(self.alt.name), "pk": self.alt.pk})
+            self.assertIn(f'href="{target}?next=/mysheet/">{self.alt}</a>', html)
+            self.assertNotIn(f'?next=/mysheet/">{self.other}</a>', html)
+            if expected:
+                self.assertIn(f'Welcome, {expected}!', html)
+            else:
+                self.assertIn('Logged in as', html)
+
     def test_fresh_roster_rejects_foreign_hub_and_stale_removed_ownership(self):
         """Caller-supplied subsets cannot widen account authority or reuse old caches."""
         self.assertEqual(build_player_hub_entries(self.player.account, [self.other]), [])

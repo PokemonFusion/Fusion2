@@ -226,6 +226,12 @@ class EnhancedEvMenu(EvMenu):
             )
         return opts
 
+    def _linear_output(self):
+        """Respect the active character's presentation setting at each prompt."""
+        from pokemon.ui.compact_battle import screen_reader
+
+        return screen_reader(self.caller)
+
     def nodetext_formatter(self, nodetext):
         """
         Format the node text. In Pokémon style, draw a single, width-aware box
@@ -234,6 +240,8 @@ class EnhancedEvMenu(EvMenu):
         text = super().nodetext_formatter(nodetext)
         if not strip_ansi(text or "").strip():
             return ""
+        if self._linear_output():
+            return strip_ansi(text)
         if not self.use_pokemon_style:
             return text
 
@@ -269,20 +277,21 @@ class EnhancedEvMenu(EvMenu):
 
     def options_formatter(self, optionlist):
         """
-        When numbered_options is True, show a single number column and the description.
-        Avoid duplicating the selection key (which is usually the same number).
+        Use the actual accepted keys, including named options such as quit.
         """
+        if self._linear_output():
+            return "\n".join(strip_ansi(f"{key}. {desc}" if desc else str(key)) for key, desc in optionlist)
         if not self.numbered_options:
             return super().options_formatter(optionlist)
 
         # Non Pokémon style: compact "1. Desc" lines
         if not self.use_pokemon_style:
-            return "\n".join(f"{idx}. {desc}" if desc else f"{idx}." for idx, (_key, desc) in enumerate(optionlist, 1))
+            return "\n".join(f"{key}. {desc}" if desc else f"{key}." for key, desc in optionlist)
 
         # Pokémon style: colored number + description
         lines = []
-        for idx, (_key, desc) in enumerate(optionlist, 1):
-            prefix = f"{self.option_number_color}{idx}.|n"
+        for key, desc in optionlist:
+            prefix = f"{self.option_number_color}{key}.|n"
             lines.append(f"{prefix} {self.option_desc_color}{desc}|n" if desc else prefix)
         return "\n".join(lines)
 
@@ -305,6 +314,13 @@ class EnhancedEvMenu(EvMenu):
         awaiting_input = bool(optionstext)
         if result and awaiting_input and getattr(self, "show_footer", True):
             prompt = self.footer_prompt
+            if self._linear_output():
+                hints = [prompt]
+                if self.auto_quit:
+                    hints.append("q to quit")
+                if self.auto_help:
+                    hints.append("help for help")
+                return result + "\n" + ". ".join(hints) + "."
             if self.use_pokemon_style:
                 tail = []
                 if self.auto_quit:

@@ -7,7 +7,7 @@ from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 
 from pokemon.models.daycare import DaycareEntry
-from pokemon.services.ownership_audit import audit_ownership_v2
+from pokemon.services.ownership_audit import audit_ownership_v3
 
 
 class Command(BaseCommand):
@@ -36,7 +36,7 @@ class Command(BaseCommand):
             entries = entries.filter(state="active")
         for entry in entries.values("id", "storage__user_id", "owned_id", "state", "place", "fee", "active_cycle_id", "receipt"):
             self.stdout.write(json.dumps(entry, default=str, sort_keys=True))
-        problems = list(audit_ownership_v2(apps, options["database"]))
+        problems = list(audit_ownership_v3(apps, options["database"]))
         for problem in problems:
             self.stdout.write(str(problem))
         if problems:

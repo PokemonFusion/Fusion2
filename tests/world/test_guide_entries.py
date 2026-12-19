@@ -31,6 +31,21 @@ def test_getting_started_covers_first_session_flow():
         assert command in text
 
 
+def test_mission_and_training_guides_are_reachable_with_recovery_commands():
+    """Both guide surfaces use these entries for installed activities."""
+    entries = _guide_entries()
+    for topic, commands in {
+        "adventure survey": ("+adventure/board", "+adventure/take alpha_meadow",
+                             "+adventure/search", "+adventure/leave", "+adventure/status",
+                             "+adventure/retry", "+adventure/claim", "+uimode screenreader"),
+        "training grounds": ("+train 3=Attack", "+train confirm", "+train continue technique",
+                             "+train cancel", "+daycare herb confirm", "+daycare herb cancel"),
+    }.items():
+        assert "help " + topic in entries["getting started"]["text"]
+        for command in commands:
+            assert command in entries[topic]["text"]
+
+
 def test_core_command_reference_stays_player_facing():
     text = _guide_entries()["core commands"]["text"]
     for command in (
