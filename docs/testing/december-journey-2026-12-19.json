@@ -1,0 +1,2543 @@
+{
+  "scope": "Synthetic local data, automated Telnet and Django test client. See december-beta-2026-12-19.md for the tested builds, expected outcomes, cross-step timing and initial failures.",
+  "actions": "Character, exact input, leading response within a timed socket read. Asynchronous lines may arrive with the next input. Logins omitted. Assertions and fresh state establish outcomes.",
+  "changes": "New observations since preceding snapshot. Only recorded fields are compared. Placement by owned UUID gives character, location, slot, species, level, HP and egg flag. Restoration uses a separate database.",
+  "speech": "Requested Telnet columns, input, text length, seconds synthesized, RMS. A speech output check only.",
+  "phases": [
+    {
+      "mode": "fresh",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage register",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris register",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "DecSage one initial grant",
+        "DecIris one initial grant"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "[no text in this read window]"],
+        ["DecSage", "look", "[no text in this read window]"],
+        ["DecIris", "goic DecIris", "[no text in this read window]"],
+        ["DecIris", "look", "[no text in this read window]"],
+        ["DecSage", "chargen", "[no text in this read window]"],
+        ["DecSage", "a", "[no text in this read window]"],
+        ["DecSage", "m", "[no text in this read window]"],
+        ["DecSage", "Water", "[no text in this read window]"],
+        ["DecSage", "Squirtle", "... Server restarted. -------------------------------------------------------------------- Account DecSage - Character selection Your [excerpt]"],
+        ["DecSage", "1", "Selected ability: Torrent ╔══════════════[ Pokémon Menu ]═══════════════╗ ║Choose your starter's nature: ║ ║ Hardy Lonely Brave Adamant [excerpt]"],
+        ["DecSage", "Hardy", "Selected nature: Hardy ╔════════════════[ Pokémon Menu ]════════════════╗ ║Choose your starter's gender: (M)ale or (F)emale║ [excerpt]"],
+        ["DecSage", "m", "Selected starter gender: Male ╔══════════════════════════════[ Pokémon Menu ]═══════════════════════════════╗ ║You chose Squirtle (M) [excerpt]"],
+        ["DecSage", "y", "[no text in this read window]"],
+        ["DecSage", "+sheet", "Your starting choice is saved: Human trainer with Squirtle, ability Torrent, nature Hardy. Character generation complete. Start here: [excerpt]"],
+        ["DecSage", "+party", "Party Pokémon - 1/6 | 1 able to battle 1: Squirtle M Lv 5 [WATER] [LEAD] HP [##########] 20/20 OK Held: None Summary: +party <slot> [excerpt]"],
+        ["DecSage", "+inventory", "Your inventory is empty."],
+        ["DecIris", "chargen", "... Server restarted. -------------------------------------------------------------------- Account DecIris - Character selection Your [excerpt]"],
+        ["DecIris", "b", "Selected character type: Fusion ╔═══════════[ Pokémon Menu ]═══════════╗ ║Choose your gender: (M)ale or (F)emale║ [excerpt]"],
+        ["DecIris", "f", "Selected gender: Female ╔═════════[ Pokémon Menu ]═════════╗ ║Enter the species for your fusion:║ ╚══════════════════════════════════╝ [excerpt]"],
+        ["DecIris", "Eevee", "Selected fusion species: Eevee ╔═══════════[ Pokémon Menu ]═══════════╗ ║Choose one of the following abilities:║ ║ 1: Run Away ║ ║ 2: [excerpt]"],
+        ["DecIris", "1", "Selected ability: Run Away ╔══════════════[ Pokémon Menu ]═══════════════╗ ║Choose your fusion's nature: ║ ║ Hardy Lonely Brave Adamant [excerpt]"],
+        ["DecIris", "Hardy", "Selected nature: Hardy ╔═══════════════════════════[ Pokémon Menu ]═══════════════════════════╗ ║You chose to fuse with Eevee having [excerpt]"],
+        ["DecIris", "y", "Your starting choice is saved: Fusion with Eevee, ability Run Away, nature Hardy. Character generation complete. Start here: Type look [excerpt]"],
+        ["DecIris", "+sheet", "┌──────────────────────────────────────────────────────────┐ │DecIris [Lv 5]│ │ Trainer Card · Fusion │ [excerpt]"],
+        ["DecIris", "+party", "Party Pokémon - 0/6 + Fusion | 1 able to battle 1: DecIris (Eevee form) Female Lv 5 [NORMAL] [YOU / FUSION] [LEAD] HP [##########] [excerpt]"],
+        ["DecIris", "+inventory", "Your inventory is empty."]
+      ]
+    },
+    {
+      "mode": "play",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "one capture and debit",
+        "first gym badge",
+        "trade after review",
+        "one cycle",
+        "daycare DecSage web wallet and roster",
+        "daycare DecIris web wallet and roster"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecIris", "goic DecIris", "You become DecIris. Limbo [fixture room introduction omitted]"],
+        ["DecIris", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+uimode screenreader", "DecIris has entered the game. UI mode set to screenreader."],
+        ["DecSage", "help adventure survey", "------------------------------------------------------------------------------ Help for adventure survey (aliases: mission board, alpha [excerpt]"],
+        ["DecSage", "+party", "Party Pokémon - 4/6 | 4 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+party 6", "That slot is empty."],
+        ["DecSage", "+inventory", "Your Inventory: Master Ball x1 - The best Ball with the ultimate performance. It will catch any wild Pokemon."],
+        ["DecSage", "+sheet", "┌──────────────────────────────────────────────────────────┐ │DecSage [Lv —]│ │ Trainer Card · Human │ [excerpt]"],
+        ["DecSage", "+box", "Squirtle (ce142d2f-c060-4899-9cbb-5ce2090bc010)"],
+        ["DecSage", "+adventure/board", "No missions are posted here. Go to Adventure Hall to check its mission board. Use +adventure/status for your current or most recent run."],
+        ["DecSage", "adventures", "Adventure Hall A staging room for solo expeditions. An Adventure Mission Board hangs here. Use +adventure/board to browse posted [excerpt]"],
+        ["DecSage", "+adventure/board", "Adventure Mission Board alpha_meadow - Alpha Meadow Survey (hunt/tutorial) Use +adventure/info <mission> to inspect or +adventure/take [excerpt]"],
+        ["DecSage", "+adventure/take alpha_meadow", "Alpha Meadow Survey Meadow Entrance A strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field [excerpt]"],
+        ["DecSage", "north", "You move north to Tall Grass Path. Alpha Meadow Survey Tall Grass Path Mud cakes the grass to the east, where the pond spilled its [excerpt]"],
+        ["DecSage", "+adventure/choose wild", "Route chosen: Follow the fresh tracks. Battle started! Battle ID: 1 DecSage has entered battle! The Adventure encounter begins against [excerpt]"],
+        ["DecSage", "+battle/item Master Ball", "[no text in this read window]"],
+        ["DecSage", "no", "[no text in this read window]"],
+        ["DecSage", "+adventure/leave", "A1 (Jolteon) prepares Master Ball → B1. LAST TURN The ball shook! The ball shook! The ball shook! The ball shook! Gotcha! Rattata was [excerpt]"],
+        ["DecSage", "back", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+challenge Scout Sagebrush", "Battle started! Battle ID: 2 DecSage has entered battle! Scout Sagebrush challenges you with Rattata! POKEMON FUSION 2 TURN 1 YOUR MOVE [excerpt]"],
+        ["DecSage", "+attack Thunderbolt", "A1 (Jolteon) prepares Thunderbolt → B1. DecSage received ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â½51 for winning! LAST TURN Jolteon uses Thunderbolt on Rattata [excerpt]"],
+        ["DecSage", "+pvp/create double", "DecSage has created a PVP request. Use +pvp/join DecSage to accept. PVP request created."],
+        ["DecIris", "+pvp/join DecSage", "DecSage is leaving Limbo, heading for Adventure Hall. DecSage arrives to Limbo from Adventure Hall. DecSage has created a PVP request. [excerpt]"],
+        ["DecSage", "+pvp/start", "DecIris has joined your PVP request. PVP battle started! Battle ID: 3 DecSage and DecIris begin a battle! POKEMON FUSION 2 TURN 1 YOUR [excerpt]"],
+        ["DecSage", "+status", "┌────────────────────── Active Battle States & Effects ──────────────────────┐ │ DecSage vs DecIris Turn: 1 │ │─ Field [excerpt]"],
+        ["DecSage", "+tera A1", "A1 (Jolteon) will Terastallize into Electric when its move is locked. Choose a move with +attack."],
+        ["DecSage", "+attack A1 Thunderbolt B1", "A1 (Jolteon) prepares Thunderbolt → B1. Waiting on Electrode (A2), Pikachu (B1), Eevee (B2)..."],
+        ["DecSage", "+attack A2 Thunderbolt B2", "A2 (Electrode) prepares Thunderbolt → B2. Waiting on Pikachu (B1), Eevee (B2)..."],
+        ["DecIris", "+attack B1 Tackle A1", "PVP battle started! Battle ID: 3 DecSage and DecIris begin a battle! POKEMON FUSION 2 TURN 1 YOUR MOVE [excerpt]"],
+        ["DecIris", "+attack B2 Tackle A2", "B2 (Eevee) prepares Tackle → A2. POKEMON FUSION 2 TURN 2 YOUR MOVE [excerpt]"],
+        ["DecIris", "+status", "┌────────────────────── Active Battle States & Effects ──────────────────────┐ │ DecSage vs DecIris Turn: 2 │ │─ Field [excerpt]"],
+        ["DecIris", "+concede yes", "The battle has ended. You concede the battle."],
+        ["DecSage", "+gym list", "POKEMON FUSION 2 TURN 2 YOUR MOVE FOE DecIris (Eevee) (B1) Lv 5 Trainer: DecIris [FUSION] HP: 100% FOE B2 Empty field position YOU [excerpt]"],
+        ["DecSage", "+gym check tempo_gym", "Gym: tempo_gym Leader: Gym Leader Cadence Badge awarded: Tempo Badge Required badges: 0 Your badges: 0 Qualifies: yes Already earned: [excerpt]"],
+        ["DecSage", "+gym challenge tempo_gym", "Battle started! Battle ID: 4 DecSage has entered battle! Cadence: \"Speed alone does not decide a battle. Learn to change its tempo!\" [excerpt]"],
+        ["DecSage", "+tera A1", "A1 (Jolteon) will Terastallize into Electric when its move is locked. Choose a move with +attack."],
+        ["DecSage", "+attack A1 Thunderbolt B1", "A1 (Jolteon) prepares Thunderbolt → B1. Waiting on Electrode (A2)..."],
+        ["DecSage", "+attack A2 Thunderbolt B2", "A2 (Electrode) prepares Thunderbolt → B2. POKEMON FUSION 2 TURN 2 YOUR MOVE FOE Snorlax (B1) Lv 20 Trainer: Gym Leader Cadence HP: 100% [excerpt]"],
+        ["DecSage", "+attack A1 Thunderbolt B1", "A1 (Jolteon) prepares Thunderbolt → B1. Waiting on Electrode (A2)..."],
+        ["DecSage", "+attack A2 Thunderbolt B1", "A2 (Electrode) prepares Thunderbolt → B1. LAST TURN Electrode (A2) uses Thunderbolt on Snorlax (B1) and deals EPIC damage! DecSage's [excerpt]"],
+        ["DecSage", "+gym claim", "No unclaimed gym badges."],
+        ["DecSage", "+gym check tempo_gym", "Gym: tempo_gym Leader: Gym Leader Cadence Badge awarded: Tempo Badge Required badges: 0 Your badges: 1 Qualifies: no Already earned: [excerpt]"],
+        ["DecSage", "+battle/retry", "There are no pending battle rewards."],
+        ["DecSage", "+trade offer DecIris=276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9", "Trade 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c: pending DecSage (#8) and DecIris (#9); expires 2026-12-19T06:27:35.783132+00:00 #8 offers [excerpt]"],
+        ["DecIris", "+trade accept 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c", "Character #8 offered a Pokemon trade. Use +trade inspect 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c; +trade lists your offers and receipts. [excerpt]"],
+        ["DecIris", "+trade inspect 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c", "Trade 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c: pending DecSage (#8) and DecIris (#9); expires 2026-12-19T06:27:35.783132+00:00 #8 offers [excerpt]"],
+        ["DecIris", "+trade accept 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c", "Trade completed: 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c. Both sides are saved. Use +trade to inspect the receipt."],
+        ["DecIris", "+trade accept 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c", "Trade completed: 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c. Both sides are saved. Use +trade to inspect the receipt."],
+        ["DecSage", "+daycare deposit 3", "Character #9 accepted and completed the trade. Use +trade inspect 8215fc25-afd8-4ff6-97ae-6e051a6ebd2c; +trade lists your offers and [excerpt]"],
+        ["DecSage", "+daycare deposit 4", "Daycare 757bb765-f13e-4cdb-a5b2-74af134daa8e: active; place 2; Squirtle [76049845-de1e-4aa2-befa-942de4c31ad3]. Deposit fee paid: 100; [excerpt]"],
+        ["DecSage", "+daycare", "Daycare (active entries first): Daycare 757bb765-f13e-4cdb-a5b2-74af134daa8e: active; place 2; Squirtle [excerpt]"],
+        ["DecSage", "+breed check", "Supported offspring: Squirtle. Start available: True. Parent cooldown until: none. +breed start costs 500 trainer money; one egg after [excerpt]"],
+        ["DecSage", "+breed start", "Cycle 084483be-3000-401e-94b7-5c54e6ad17ec: producing; offspring Squirtle; planned egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9. Fee paid [excerpt]"],
+        ["DecSage", "+breed start", "Cycle 084483be-3000-401e-94b7-5c54e6ad17ec: producing; offspring Squirtle; planned egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9. Fee paid [excerpt]"],
+        ["DecSage", "+breed", "Cycle 084483be-3000-401e-94b7-5c54e6ad17ec: producing; offspring Squirtle; planned egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9. Fee paid [excerpt]"]
+      ],
+      "changes": [
+        {
+          "label": "setup",
+          "money": [
+            [8, 5000],
+            [9, 5000]
+          ],
+          "badges": [],
+          "battle": null,
+          "capture": [],
+          "placement_changes": {
+            "1b5e7ae8-9332-45fd-97d5-d04242e91dee": [8, "party", 1, "Jolteon", 65, 166, false],
+            "390b0d22-f325-422e-bf9f-2a916535ce5b": [8, "party", 2, "Electrode", 65, 159, false],
+            "76049845-de1e-4aa2-befa-942de4c31ad3": [8, "party", 4, "Squirtle", 20, 49, false],
+            "bd572482-5616-4a04-8135-20495fbd8881": [9, "fusion", null, "Eevee", 5, 21, false],
+            "c149b1c6-ce74-4aba-9a27-f69f4805162b": [9, "party", 2, "Eevee", 30, 76, false],
+            "ce142d2f-c060-4899-9cbb-5ce2090bc010": [8, "box", null, "Squirtle", 5, 20, false],
+            "dbd66012-0830-48ef-9502-2ad637ec020d": [8, "party", 3, "Squirtle", 20, 49, false],
+            "f6167d42-df15-43a1-a0cf-1ab0d2697c6d": [9, "party", 1, "Pikachu", 30, 64, false]
+          }
+        },
+        {
+          "label": "capture",
+          "capture": [
+            "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9"
+          ],
+          "placement_changes": {
+            "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9": [8, "party", 5, "Rattata", 5, 18, false]
+          }
+        },
+        {
+          "label": "NPC",
+          "money": [
+            [8, 5051],
+            [9, 5000]
+          ]
+        },
+        {
+          "label": "doubles",
+          "battle": 3,
+          "placement_changes": {
+            "c149b1c6-ce74-4aba-9a27-f69f4805162b": [9, "party", 2, "Eevee", 30, 0, false],
+            "f6167d42-df15-43a1-a0cf-1ab0d2697c6d": [9, "party", 1, "Pikachu", 30, 0, false]
+          }
+        },
+        {
+          "label": "gym",
+          "badges": [
+            {
+              "player_id": 8,
+              "claimed_at": "2026-12-19 06:12:28.775676+00:00",
+              "award_kind": "first_clear"
+            }
+          ],
+          "battle": null
+        },
+        {
+          "label": "trade",
+          "placement_changes": {
+            "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9": [9, "party", 3, "Rattata", 5, 18, false]
+          }
+        },
+        {
+          "label": "parents",
+          "money": [
+            [8, 4351],
+            [9, 5000]
+          ],
+          "placement_changes": {
+            "76049845-de1e-4aa2-befa-942de4c31ad3": [8, "daycare", null, "Squirtle", 20, 49, false],
+            "dbd66012-0830-48ef-9502-2ad637ec020d": [8, "daycare", null, "Squirtle", 20, 49, false]
+          }
+        }
+      ]
+    },
+    {
+      "mode": "support",
+      "fixture_status": "failed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "shop sale half price",
+        "prize displayed in ASCII",
+        "after store and listings DecSage web wallet and roster",
+        "after store and listings DecIris web wallet and roster"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecIris", "goic DecIris", "You become DecIris. Limbo [fixture room introduction omitted]"],
+        ["DecIris", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+uimode", "DecIris has entered the game. Current UI mode: screenreader. ASCII symbols: auto."],
+        ["DecSage", "+sheet", "DecSage - Trainer Card · Human - [Lv —] Profile Species: [Human] Morph: [Human] Sex: [Male] Faction: [None] Status: NON Type: Unknown [excerpt]"],
+        ["DecSage", "+sheet/inv", "DecSage - Inventory - 0 items (empty) Page 1/1 Items 0 of 0 Tips : +sheet/inv [page] · +sheet/inv cols <n> · +sheet"],
+        ["DecSage", "+party", "Party Pokémon - 2/6 | 2 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+inventory", "Your inventory is empty."],
+        ["DecSage", "+store", "╔═════[ Pokémon Menu ]═════╗ ║Welcome to the item store.║ ╚══════════════════════════╝ 1. Buy items 2. Sell items 3. Leave == [Make [excerpt]"],
+        ["DecSage", "1", "Usage: <item> <amount> or 'back'. ╔════════════[ Pokémon Menu ]═════════════╗ ║Items for sale ║ ║ Potion - $300 (4 in stock) ║ ║Enter [excerpt]"],
+        ["DecSage", "Potion 1", "You purchase 1 x Potion for $300. ╔════════════[ Pokémon Menu ]═════════════╗ ║Items for sale ║ ║ Potion - $300 (3 in stock) ║ ║Enter [excerpt]"],
+        ["DecSage", "back", "╔═════[ Pokémon Menu ]═════╗ ║Welcome to the item store.║ ╚══════════════════════════╝ 1. Buy items 2. Sell items 3. Leave == [Make [excerpt]"],
+        ["DecSage", "2", "Usage: <item> <amount> or 'back'. ╔═════════════[ Pokémon Menu ]═════════════╗ ║Items this store buys ║ ║ Potion - $150 each ║ ║Your [excerpt]"],
+        ["DecSage", "Potion 1", "You sold 1 x Potion for $150. ╔═══════════════════[ Pokémon Menu ]════════════════════╗ ║Items this store buys ║ ║You have no items [excerpt]"],
+        ["DecSage", "back", "╔═════[ Pokémon Menu ]═════╗ ║Welcome to the item store.║ ╚══════════════════════════╝ 1. Buy items 2. Sell items 3. Leave == [Make [excerpt]"],
+        ["DecSage", "q", "╔══[ Pokémon Menu ]══╗ ║Thanks for visiting!║ ╚════════════════════╝"],
+        ["DecSage", "+inventory", "Your inventory is empty."],
+        ["DecSage", "+challenge Scout Sagebrush", "Battle started! Battle ID: 5 DecSage has entered battle! Scout Sagebrush challenges you with Rattata! POKEMON FUSION 2 TURN 1 YOUR MOVE [excerpt]"],
+        ["DecSage", "+status", "DecSage vs Scout Sagebrush Turn: 1 Field: None Side A: None Hazards: None Side B: None Hazards: None A1 Jolteon, level 65 HP: 166/166 [excerpt]"],
+        ["DecSage", "+attack Thunderbolt", "A1 (Jolteon) prepares Thunderbolt → B1. DecSage received $51 for winning! LAST TURN Jolteon uses Thunderbolt on Rattata and deals EPIC [excerpt]"],
+        ["DecSage", "+mail/send DecIris=Trip/Meet at the old tree.", "Mail #1 sent to DecIris."],
+        ["DecIris", "+mail", "You have new mail from DecSage: Trip Mailbox for DecIris: +----+---------+---------+------------------+--------+ | ID | From | Subject [excerpt]"],
+        ["DecIris", "+mail/read 1", "Mail #1 From: DecSage Sent: 2026-12-19 06:19 Subject: Trip Meet at the old tree."],
+        ["DecIris", "+mail", "Mailbox for DecIris: +----+---------+---------+------------------+--------+ | ID | From | Subject | Sent | Status | [excerpt]"],
+        ["DecIris", "+market list 3=125", "Listing 5e3b6339-712a-4f67-aef7-d2eba4c9020c: active Rattata (Rattata, level 5) [276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9], holding [excerpt]"],
+        ["DecIris", "+market mine", "Marketplace (up to 30): 5e3b6339-712a-4f67-aef7-d2eba4c9020c: Rattata (Rattata), 125 trainer money; active. +market inspect [excerpt]"],
+        ["DecSage", "+market", "Marketplace (up to 30): 5e3b6339-712a-4f67-aef7-d2eba4c9020c: Rattata (Rattata), 125 trainer money; active. +market inspect [excerpt]"],
+        ["DecSage", "+trade offer DecIris=2", "Trade 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: pending DecSage (#8) and DecIris (#9); expires 2026-12-19T06:34:41.783003+00:00 #8 offers [excerpt]"],
+        ["DecSage", "+trade", "Trade offers (up to 30, pending first): 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: pending, with DecIris. Use +trade inspect [excerpt]"],
+        ["DecSage", "+daycare", "Daycare (active entries first): Daycare 757bb765-f13e-4cdb-a5b2-74af134daa8e: active; place 2; Squirtle [excerpt]"],
+        ["DecSage", "+breed", "Cycle 084483be-3000-401e-94b7-5c54e6ad17ec: producing; offspring Squirtle; planned egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9. Fee paid [excerpt]"]
+      ],
+      "changes": [
+        {
+          "label": "after store",
+          "money": [
+            [8, 4201],
+            [9, 5000]
+          ],
+          "placement_changes": {
+            "2d3e79a1-ace7-4ec4-b555-2671d54ac35b": [1, "party", 1, "Necrozma-Dusk-Mane", 50, 157, false],
+            "55b22751-4852-444d-bd7c-6e6a5b780a79": [1, "combined", null, "Solgaleo", 50, 197, false]
+          }
+        },
+        {
+          "label": "after NPC prize",
+          "money": [
+            [8, 4252],
+            [9, 5000]
+          ]
+        },
+        {
+          "label": "pending claims"
+        }
+      ]
+    },
+    {
+      "mode": "listen3",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "roster scope 0",
+        "foreign selector 0",
+        "alternate selection",
+        "roster scope 1",
+        "foreign selector 1",
+        "only authentication session updates",
+        "navigation link DecSprout",
+        "selected DecSprout",
+        "navigation link DecSage",
+        "selected DecSage",
+        "synthesized all screen-reader replies"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecIris", "goic DecIris", "You become DecIris. Limbo [fixture room introduction omitted]"],
+        ["DecIris", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+uimode", "DecIris has entered the game. Current UI mode: screenreader. ASCII symbols: off."],
+        ["DecSage", "+sheet", "DecSage - Trainer Card · Human - [Lv —] Profile Species: [Human] Morph: [Human] Sex: [Male] Faction: [None] Status: NON Type: Unknown [excerpt]"],
+        ["DecSage", "+sheet/inv", "DecSage - Inventory - 0 items (empty) Page 1/1 Items 0 of 0 Tips : +sheet/inv [page] · +sheet/inv cols <n> · +sheet"],
+        ["DecSage", "+party", "Party Pokémon - 2/6 | 2 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+box", "Squirtle (ce142d2f-c060-4899-9cbb-5ce2090bc010)"],
+        ["DecSage", "+inventory", "Your inventory is empty."],
+        ["DecSage", "+gym check tempo_gym", "Gym: tempo_gym Leader: Gym Leader Cadence Badge awarded: Tempo Badge Required badges: 0 Your badges: 1 Qualifies: no Already earned: [excerpt]"],
+        ["DecSage", "+trade", "Trade offers (up to 30, pending first): 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: pending, with DecIris. Use +trade inspect [excerpt]"],
+        ["DecSage", "+market", "Marketplace (up to 30): 5e3b6339-712a-4f67-aef7-d2eba4c9020c: Rattata (Rattata), 125 trainer money; active. +market inspect [excerpt]"],
+        ["DecSage", "+daycare", "Daycare (active entries first): Daycare 757bb765-f13e-4cdb-a5b2-74af134daa8e: active; place 2; Squirtle [excerpt]"],
+        ["DecSage", "+breed", "Cycle 084483be-3000-401e-94b7-5c54e6ad17ec: producing; offspring Squirtle; planned egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9. Fee paid [excerpt]"],
+        ["DecSage", "+adventure/board", "No missions are posted here. Go to Adventure Hall to check its mission board. Use +adventure/status for your current or most recent run."],
+        ["DecSage", "+adventure/info alpha_meadow", "Alpha Meadow Survey Last night's flood washed out the meadow trail. Surveyor Mina needs to know whether small Pokemon have found dry [excerpt]"],
+        ["DecSage", "+uimode ascii", "UI mode set to ascii-safe. Room display uses simple layout; battle symbols use ASCII."],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+uimode unicode", "UI mode set to unicode. Room display uses fancy layout; battle symbols use Unicode."],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+uimode screenreader", "UI mode set to screenreader."],
+        ["DecSage", "+adventure/info alpha_meadow", "Alpha Meadow Survey Last night's flood washed out the meadow trail. Surveyor Mina needs to know whether small Pokemon have found dry [excerpt]"],
+        ["DecSage", "+adventure/info alpha_meadow", "Alpha Meadow Survey Last night's flood washed out the meadow trail. Surveyor Mina needs to know whether small Pokemon have found dry [excerpt]"],
+        ["DecSage", "+sheet", "DecSage - Trainer Card · Human - [Lv —] Profile Species: [Human] Morph: [Human] Sex: [Male] Faction: [None] Status: NON Type: Unknown [excerpt]"],
+        ["DecSage", "+store", "Welcome to the item store. 1. Buy items 2. Sell items quit. Leave Make Choice. q to quit. help for help."],
+        ["DecSage", "1", "Usage: <item> <amount> or 'back'. Items for sale Potion - $300 (4 in stock) Enter '<item> <amount>' to buy or 'back'."],
+        ["DecSage", "back", "Welcome to the item store. 1. Buy items 2. Sell items quit. Leave Make Choice. q to quit. help for help."],
+        ["DecSage", "quit", "Thanks for visiting!"]
+      ],
+      "speech": [
+        [26, "+uimode", 81, 6.29, 2725],
+        [26, "+sheet", 451, 47.09, 2572],
+        [26, "+sheet/inv", 133, 11.45, 3080],
+        [26, "+party", 237, 22.71, 2901],
+        [26, "+box", 47, 7.54, 3817],
+        [26, "+inventory", 24, 1.81, 3002],
+        [26, "+gym check tempo_gym", 683, 48.83, 3015],
+        [26, "+trade", 279, 30.95, 3293],
+        [26, "+market", 161, 19.45, 3432],
+        [26, "+daycare", 725, 76.88, 3477],
+        [26, "+breed", 393, 50.13, 3635],
+        [26, "+adventure/board", 136, 8.05, 3124],
+        [26, "+adventure/info alpha_meadow", 1180, 77.75, 2939],
+        [80, "+uimode screenreader", 28, 2.03, 3228],
+        [80, "+adventure/info alpha_meadow", 1180, 77.75, 2939],
+        [102, "+adventure/info alpha_meadow", 1180, 77.75, 2939],
+        [102, "+sheet", 451, 47.09, 2572],
+        [102, "+store", 110, 10.82, 2308],
+        [102, "1", 122, 9.36, 2780],
+        [102, "back", 110, 10.82, 2308],
+        [102, "quit", 20, 1.51, 2424]
+      ]
+    },
+    {
+      "mode": "collect",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "egg collected once",
+        "early hatch refused",
+        "egg DecSage web wallet and roster",
+        "egg DecIris web wallet and roster"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecIris", "goic DecIris", "You become DecIris. Limbo [fixture room introduction omitted]"],
+        ["DecIris", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+breed", "DecIris has entered the game. Cycle 084483be-3000-401e-94b7-5c54e6ad17ec: producing; offspring Squirtle; planned egg [excerpt]"],
+        ["DecSage", "+breed collect 084483be-3000-401e-94b7-5c54e6ad17ec", "Collection receipt 084483be-3000-401e-94b7-5c54e6ad17ec: egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9 to your party, slot 3, box None, [excerpt]"],
+        ["DecSage", "+breed collect 084483be-3000-401e-94b7-5c54e6ad17ec", "Collection receipt 084483be-3000-401e-94b7-5c54e6ad17ec: egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9 to your party, slot 3, box None, [excerpt]"],
+        ["DecSage", "+party", "Party Pokémon - 3/6 | 2 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+breed hatch 748857a1-2fe8-4928-804b-a6bfb89f7cd9", "This egg can hatch after 2026-12-19T07:03:20.232183+00:00."]
+      ],
+      "changes": [
+        {
+          "label": "before collect",
+          "hp_pp_progress": [
+            {
+              "pk": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "species": "Jolteon",
+              "current_hp": 166,
+              "status": "",
+              "total_exp": 274711,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "species": "Rattata",
+              "current_hp": 18,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "species": "Necrozma-Dusk-Mane",
+              "current_hp": 157,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "species": "Electrode",
+              "current_hp": 159,
+              "status": "",
+              "total_exp": 274625,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "species": "Solgaleo",
+              "current_hp": 197,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "bd572482-5616-4a04-8135-20495fbd8881",
+              "species": "Eevee",
+              "current_hp": 21,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "species": "Eevee",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "species": "Squirtle",
+              "current_hp": 20,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "species": "Pikachu",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            }
+          ],
+          "active_moves": [
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 11
+            },
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 1,
+              "move_id": 16,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 3,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 1,
+              "move_id": 67,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 2,
+              "move_id": 80,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 3,
+              "move_id": 64,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 4,
+              "move_id": 68,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 12
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 1,
+              "move_id": 79,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 2,
+              "move_id": 77,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 3,
+              "move_id": 76,
+              "current_pp": 15
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 4,
+              "move_id": 75,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 1,
+              "move_id": 4,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 2,
+              "move_id": 5,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 3,
+              "move_id": 6,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 4,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 1,
+              "move_id": 3,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 2,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 3,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            }
+          ],
+          "stays": [
+            {
+              "pk": "4831f149-4068-44d0-9967-636b578c3593",
+              "owned_id": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "state": "active",
+              "fee": 100,
+              "active_cycle_id": "084483be-3000-401e-94b7-5c54e6ad17ec"
+            },
+            {
+              "pk": "757bb765-f13e-4cdb-a5b2-74af134daa8e",
+              "owned_id": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "state": "active",
+              "fee": 100,
+              "active_cycle_id": "084483be-3000-401e-94b7-5c54e6ad17ec"
+            }
+          ],
+          "cycle": [
+            {
+              "pk": "084483be-3000-401e-94b7-5c54e6ad17ec",
+              "state": "producing",
+              "egg_uuid": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "fee": 500,
+              "ready_at": "2026-12-19 06:42:46.252079+00:00",
+              "next_ready_at": "2026-12-20 06:12:46.252079+00:00"
+            }
+          ],
+          "eggs": [],
+          "transfers": [
+            {
+              "pk": "8215fc25-afd8-4ff6-97ae-6e051a6ebd2c",
+              "state": "completed",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:27:35.783132+00:00"
+            },
+            {
+              "pk": "5aea646f-fa93-48fa-b28e-a3234f1ad2ca",
+              "state": "pending",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:34:41.783003+00:00"
+            }
+          ],
+          "market": [
+            {
+              "pk": "5e3b6339-712a-4f67-aef7-d2eba4c9020c",
+              "state": "active",
+              "price": 125,
+              "purchase_id": null,
+              "owned_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "buyer_character_id": null,
+              "seller_character_id": 9
+            }
+          ],
+          "runs": [
+            {
+              "pk": 1,
+              "session_id": 1,
+              "player_id": 8,
+              "route_key": "wild",
+              "encounter_result": "capture",
+              "completed_at": null,
+              "reward_item": "",
+              "reward_amount": 0,
+              "reward_claimed_at": null
+            }
+          ],
+          "capture_ids": [
+            {
+              "encounter_id": "72755cfa-01e4-4333-a5e4-987145294597",
+              "owned_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9"
+            }
+          ]
+        },
+        {
+          "label": "egg collected",
+          "hp_pp_progress": [
+            {
+              "pk": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "species": "Jolteon",
+              "current_hp": 166,
+              "status": "",
+              "total_exp": 274711,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "species": "Rattata",
+              "current_hp": 18,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "species": "Necrozma-Dusk-Mane",
+              "current_hp": 157,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "species": "Electrode",
+              "current_hp": 159,
+              "status": "",
+              "total_exp": 274625,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "species": "Solgaleo",
+              "current_hp": 197,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "species": "Squirtle",
+              "current_hp": 11,
+              "status": "",
+              "total_exp": 1,
+              "level": 1,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": true,
+              "trainer_id": 2
+            },
+            {
+              "pk": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "bd572482-5616-4a04-8135-20495fbd8881",
+              "species": "Eevee",
+              "current_hp": 21,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "species": "Eevee",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "species": "Squirtle",
+              "current_hp": 20,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "species": "Pikachu",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            }
+          ],
+          "active_moves": [
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 11
+            },
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 1,
+              "move_id": 16,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 3,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 1,
+              "move_id": 67,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 2,
+              "move_id": 80,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 3,
+              "move_id": 64,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 4,
+              "move_id": 68,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 12
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 1,
+              "move_id": 79,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 2,
+              "move_id": 77,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 3,
+              "move_id": 76,
+              "current_pp": 15
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 4,
+              "move_id": 75,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "slot": 1,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 1,
+              "move_id": 4,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 2,
+              "move_id": 5,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 3,
+              "move_id": 6,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 4,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 1,
+              "move_id": 3,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 2,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 3,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            }
+          ],
+          "stays": [
+            {
+              "pk": "4831f149-4068-44d0-9967-636b578c3593",
+              "owned_id": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "state": "active",
+              "fee": 100,
+              "active_cycle_id": null
+            },
+            {
+              "pk": "757bb765-f13e-4cdb-a5b2-74af134daa8e",
+              "owned_id": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "state": "active",
+              "fee": 100,
+              "active_cycle_id": null
+            }
+          ],
+          "cycle": [
+            {
+              "pk": "084483be-3000-401e-94b7-5c54e6ad17ec",
+              "state": "collected",
+              "egg_uuid": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "fee": 500,
+              "ready_at": "2026-12-19 06:42:46.252079+00:00",
+              "next_ready_at": "2026-12-20 06:12:46.252079+00:00"
+            }
+          ],
+          "eggs": [
+            {
+              "pk": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "hatch_ready_at": "2026-12-19 07:03:20.232183+00:00",
+              "hatched_at": null,
+              "hatch_owner_id": null
+            }
+          ],
+          "placement_changes": {
+            "748857a1-2fe8-4928-804b-a6bfb89f7cd9": [8, "party", 3, "Squirtle", 1, 11, true]
+          }
+        }
+      ]
+    },
+    {
+      "mode": "pending",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": ["anonymous hub refused", "DecSage web login", "DecSage ordinary permissions", "DecIris web login", "DecIris ordinary permissions"],
+      "failed": [],
+      "actions": []
+    },
+    {
+      "mode": "restore-qualify",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "one pending prize",
+        "one pending badge",
+        "one pending Potion",
+        "restored smoke DecSage web wallet and roster",
+        "restored smoke DecIris web wallet and roster"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecIris", "goic DecIris", "You become DecIris. Limbo [fixture room introduction omitted]"],
+        ["DecIris", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+sheet", "DecIris has entered the game. DecSage - Trainer Card · Human - [Lv —] Profile Species: [Human] Morph: [Human] Sex: [Male] Faction: [excerpt]"],
+        ["DecSage", "+party", "Party Pokémon - 3/6 | 2 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+mail", "Your mailbox is empty."],
+        ["DecSage", "+breed", "Cycle 084483be-3000-401e-94b7-5c54e6ad17ec: collected; offspring Squirtle; planned egg 748857a1-2fe8-4928-804b-a6bfb89f7cd9. Fee paid [excerpt]"],
+        ["DecSage", "+daycare", "Daycare (active entries first): Daycare 757bb765-f13e-4cdb-a5b2-74af134daa8e: active; place 2; Squirtle [excerpt]"],
+        ["DecSage", "+trade", "Trade offers (up to 30, pending first): 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: expired; cancel to release, with DecIris. Use +trade [excerpt]"],
+        ["DecSage", "+market", "Marketplace (up to 30): 5e3b6339-712a-4f67-aef7-d2eba4c9020c: Rattata (Rattata), 125 trainer money; active. +market inspect [excerpt]"],
+        ["DecSage", "+gym check tempo_gym", "Gym: tempo_gym Leader: Gym Leader Cadence Badge awarded: Tempo Badge Required badges: 0 Your badges: 1 Qualifies: no Already earned: [excerpt]"],
+        ["DecIris", "+sheet", "┌──────────────────────────────────────────────────────────┐ │DecIris [Lv 5]│ │ Trainer Card · Fusion │ [excerpt]"],
+        ["DecIris", "+party", "Party Pokémon - 3/6 + Fusion | 2 able to battle 1: Pikachu ? Lv 30 [ELECTRIC] HP [----------] 0/64 FAINTED Held: None 2: Eevee ? Lv 30 [excerpt]"],
+        ["DecIris", "+mail", "Mailbox for DecIris: +----+---------+---------+------------------+--------+ | ID | From | Subject | Sent | Status | [excerpt]"],
+        ["DecIris", "+market mine", "Marketplace (up to 30): 5e3b6339-712a-4f67-aef7-d2eba4c9020c: Rattata (Rattata), 125 trainer money; active. +market inspect [excerpt]"],
+        ["DecIris", "+battle/retry", "Pending battle rewards recovered."],
+        ["DecIris", "+battle/retry", "There are no pending battle rewards."],
+        ["DecIris", "+gym claim", "You earned the Restore fixture badge!"],
+        ["DecIris", "+gym claim", "No unclaimed gym badges."],
+        ["DecIris", "+adventure/claim", "First-clear reward: Potion x1."],
+        ["DecIris", "+adventure/claim", "No unclaimed Adventure rewards."],
+        ["DecIris", "+inventory", "Your Inventory: Potion x1 - Restores 20 HP to one Pokemon."]
+      ],
+      "changes": [
+        {
+          "label": "restored",
+          "badges": [
+            {
+              "player_id": 8,
+              "claimed_at": "2026-12-19 06:12:28.775676+00:00",
+              "award_kind": "first_clear"
+            },
+            {
+              "player_id": 9,
+              "claimed_at": null,
+              "award_kind": ""
+            }
+          ],
+          "runs": [
+            {
+              "pk": 1,
+              "session_id": 1,
+              "player_id": 8,
+              "route_key": "wild",
+              "encounter_result": "capture",
+              "completed_at": null,
+              "reward_item": "",
+              "reward_amount": 0,
+              "reward_claimed_at": null
+            },
+            {
+              "pk": 2,
+              "session_id": 2,
+              "player_id": 9,
+              "route_key": "",
+              "encounter_result": "",
+              "completed_at": "2026-12-19 06:43:35.776110+00:00",
+              "reward_item": "Potion",
+              "reward_amount": 1,
+              "reward_claimed_at": null
+            }
+          ]
+        },
+        {
+          "label": "claims",
+          "money": [
+            [8, 4252],
+            [9, 5017]
+          ],
+          "badges": [
+            {
+              "player_id": 8,
+              "claimed_at": "2026-12-19 06:12:28.775676+00:00",
+              "award_kind": "first_clear"
+            },
+            {
+              "player_id": 9,
+              "claimed_at": "2026-12-19 06:46:52.339581+00:00",
+              "award_kind": "first_clear"
+            }
+          ],
+          "runs": [
+            {
+              "pk": 1,
+              "session_id": 1,
+              "player_id": 8,
+              "route_key": "wild",
+              "encounter_result": "capture",
+              "completed_at": null,
+              "reward_item": "",
+              "reward_amount": 0,
+              "reward_claimed_at": null
+            },
+            {
+              "pk": 2,
+              "session_id": 2,
+              "player_id": 9,
+              "route_key": "",
+              "encounter_result": "",
+              "completed_at": "2026-12-19 06:43:35.776110+00:00",
+              "reward_item": "Potion",
+              "reward_amount": 1,
+              "reward_claimed_at": "2026-12-19 06:46:54.671171+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "restore-extended",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "stale trade ended",
+        "withdrawn listing",
+        "no custody or payment change",
+        "unfused DecSage web wallet and roster",
+        "unfused DecIris web wallet and roster",
+        "form identity and resources preserved",
+        "active form DecSage web wallet and roster",
+        "active form DecIris web wallet and roster",
+        "same singles fight after reconnect",
+        "singles lock cleared, no extra prize",
+        "restored after concession DecSage web wallet and roster",
+        "restored after concession DecIris web wallet and roster"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecIris", "goic DecIris", "You become DecIris. Limbo [fixture room introduction omitted]"],
+        ["DecIris", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+trade inspect 5aea646f-fa93-48fa-b28e-a3234f1ad2ca", "DecIris has entered the game. Trade 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: expired; cancel to release reservations DecSage (#8) and [excerpt]"],
+        ["DecSage", "+trade cancel 5aea646f-fa93-48fa-b28e-a3234f1ad2ca", "Trade 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: expired DecSage (#8) and DecIris (#9); expires 2026-12-19T06:34:41.783003+00:00 #8 offers [excerpt]"],
+        ["DecSage", "+trade cancel 5aea646f-fa93-48fa-b28e-a3234f1ad2ca", "Trade 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: expired DecSage (#8) and DecIris (#9); expires 2026-12-19T06:34:41.783003+00:00 #8 offers [excerpt]"],
+        ["DecIris", "+market mine", "Character #8 closed the trade. Use +trade inspect 5aea646f-fa93-48fa-b28e-a3234f1ad2ca; +trade lists your offers and receipts. [excerpt]"],
+        ["DecIris", "+market cancel 5e3b6339-712a-4f67-aef7-d2eba4c9020c", "Listing 5e3b6339-712a-4f67-aef7-d2eba4c9020c: cancelled Rattata (Rattata, level 5) [276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9], holding [excerpt]"],
+        ["DecIris", "+market cancel 5e3b6339-712a-4f67-aef7-d2eba4c9020c", "Listing 5e3b6339-712a-4f67-aef7-d2eba4c9020c: cancelled Rattata (Rattata, level 5) [276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9], holding [excerpt]"],
+        ["DecIris", "+market mine", "Marketplace (up to 30): 5e3b6339-712a-4f67-aef7-d2eba4c9020c: Rattata (Rattata), 125 trainer money; cancelled. +market inspect [excerpt]"],
+        ["DecIris", "+battle/retry", "There are no pending battle rewards."],
+        ["DecIris", "+adventure/claim", "No unclaimed Adventure rewards."],
+        ["DecIris", "+gym claim", "No unclaimed gym badges."],
+        ["DecIris", "+fusion", "Fusion Forms Current: Eevee (permanent) Unlocked permanent forms: 1: Eevee * Use +fusion <number> to take a permanent form."],
+        ["DecIris", "+unfuse", "You returned to human form."],
+        ["DecIris", "+sheet", "┌──────────────────────────────────────────────────────────┐ │DecIris [Lv 5]│ │ Trainer Card · Human │ [excerpt]"],
+        ["DecIris", "+party", "Party Pokémon - 3/6 | 1 able to battle 1: Pikachu ? Lv 30 [ELECTRIC] HP [----------] 0/64 FAINTED Held: None 2: Eevee ? Lv 30 [NORMAL] [excerpt]"],
+        ["DecIris", "+fusion 1", "You took your Eevee fusion form."],
+        ["DecIris", "+fusion", "Fusion Forms Current: Eevee (permanent) Unlocked permanent forms: 1: Eevee * Use +fusion <number> to take a permanent form."],
+        ["DecIris", "+sheet", "┌──────────────────────────────────────────────────────────┐ │DecIris [Lv 5]│ │ Trainer Card · Fusion │ [excerpt]"],
+        ["DecSage", "+pvp/create single", "DecSage has created a PVP request. Use +pvp/join DecSage to accept. PVP request created."],
+        ["DecIris", "+pvp/join DecSage", "DecSage has created a PVP request. Use +pvp/join DecSage to accept. You join DecSage's PVP request."],
+        ["DecSage", "+pvp/start", "DecIris has joined your PVP request. PVP battle started! Battle ID: 6 DecSage and DecIris begin a battle! POKEMON FUSION 2 TURN 1 YOUR [excerpt]"],
+        ["DecSage", "+status", "DecSage vs DecIris Turn: 1 Field: None Side A: None Hazards: None Side B: None Hazards: None A1 Jolteon, level 65 HP: 166/166 Status: [excerpt]"],
+        ["DecSage", "+tera A1", "A1 (Jolteon) will Terastallize into Electric when its move is locked. Choose a move with +attack."],
+        ["DecSage", "+attack A1 Tackle B1", "A1 (Jolteon) prepares Tackle → B1. Waiting on Rattata..."],
+        ["DecIris", "+attack B1 Tackle A1", "PVP battle started! Battle ID: 6 DecSage and DecIris begin a battle! POKEMON FUSION 2 TURN 1 YOUR MOVE [excerpt]"],
+        ["DecSage", "+status", "POKEMON FUSION 2 TURN 2 YOUR MOVE FOE B1 DecIris (Eevee) Lv 5 Trainer: DecIris [FUSION] HP: 100% YOU A1 Jolteon Lv 65 [Tera Electric] [excerpt]"],
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+status", "DecSage vs DecIris Turn: 2 Field: None Side A: None Hazards: None Side B: None Hazards: None A1 Jolteon, level 65 HP: 166/166 Status: [excerpt]"],
+        ["DecSage", "+party", "Party Pokémon - 3/6 | 2 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+concede yes", "The battle has ended. You concede the battle."],
+        ["DecSage", "+battle/retry", "There are no pending battle rewards."]
+      ],
+      "changes": [
+        {
+          "label": "restored restart"
+        },
+        {
+          "label": "cancelled",
+          "transfers": [
+            {
+              "pk": "8215fc25-afd8-4ff6-97ae-6e051a6ebd2c",
+              "state": "completed",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:27:35.783132+00:00"
+            },
+            {
+              "pk": "5aea646f-fa93-48fa-b28e-a3234f1ad2ca",
+              "state": "expired",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:34:41.783003+00:00"
+            }
+          ],
+          "market": [
+            {
+              "pk": "5e3b6339-712a-4f67-aef7-d2eba4c9020c",
+              "state": "cancelled",
+              "price": 125,
+              "purchase_id": null,
+              "owned_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "buyer_character_id": null,
+              "seller_character_id": 9
+            }
+          ]
+        },
+        {
+          "label": "form selected"
+        },
+        {
+          "label": "singles after turn",
+          "battle": 6,
+          "hp_pp_progress": [
+            {
+              "pk": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "species": "Jolteon",
+              "current_hp": 166,
+              "status": "",
+              "total_exp": 274711,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "species": "Rattata",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "species": "Necrozma-Dusk-Mane",
+              "current_hp": 157,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "species": "Electrode",
+              "current_hp": 159,
+              "status": "",
+              "total_exp": 274625,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "species": "Solgaleo",
+              "current_hp": 197,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "species": "Squirtle",
+              "current_hp": 11,
+              "status": "",
+              "total_exp": 1,
+              "level": 1,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": true,
+              "trainer_id": 2
+            },
+            {
+              "pk": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "bd572482-5616-4a04-8135-20495fbd8881",
+              "species": "Eevee",
+              "current_hp": 21,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "species": "Eevee",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "species": "Squirtle",
+              "current_hp": 20,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "species": "Pikachu",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            }
+          ],
+          "active_moves": [
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 11
+            },
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 34
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 1,
+              "move_id": 16,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 3,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 1,
+              "move_id": 67,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 2,
+              "move_id": 80,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 3,
+              "move_id": 64,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 4,
+              "move_id": 68,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 12
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 1,
+              "move_id": 79,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 2,
+              "move_id": 77,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 3,
+              "move_id": 76,
+              "current_pp": 15
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 4,
+              "move_id": 75,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "slot": 1,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 1,
+              "move_id": 4,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 2,
+              "move_id": 5,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 3,
+              "move_id": 6,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 4,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 1,
+              "move_id": 3,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 2,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 3,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            }
+          ],
+          "placement_changes": {
+            "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9": [9, "party", 3, "Rattata", 5, 0, false]
+          }
+        },
+        {
+          "label": "singles reconnect"
+        },
+        {
+          "label": "singles concluded",
+          "battle": null
+        }
+      ]
+    },
+    {
+      "mode": "hatch",
+      "fixture_status": "passed",
+      "stopped": true,
+      "passed": [
+        "anonymous hub refused",
+        "DecSage web login",
+        "DecSage ordinary permissions",
+        "DecIris web login",
+        "DecIris ordinary permissions",
+        "same ID hatched exactly once",
+        "one sale at 125",
+        "market DecSage web wallet and roster",
+        "market DecIris web wallet and roster",
+        "survey paid once and returned",
+        "survey DecSage web wallet and roster",
+        "survey DecIris web wallet and roster"
+      ],
+      "failed": [],
+      "actions": [
+        ["DecSage", "goic DecSage", "You become DecSage. Limbo [fixture room introduction omitted]"],
+        ["DecSage", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecIris", "goic DecIris", "You become DecIris. Limbo [fixture room introduction omitted]"],
+        ["DecIris", "look", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+breed hatch 748857a1-2fe8-4928-804b-a6bfb89f7cd9", "DecIris has entered the game. Hatch receipt: Squirtle [748857a1-2fe8-4928-804b-a6bfb89f7cd9], saved by character #8. This is the same [excerpt]"],
+        ["DecSage", "+breed hatch 748857a1-2fe8-4928-804b-a6bfb89f7cd9", "Hatch receipt: Squirtle [748857a1-2fe8-4928-804b-a6bfb89f7cd9], saved by character #8. This is the same owned Pokemon ID. Repeating [excerpt]"],
+        ["DecSage", "+party", "Party Pokémon - 3/6 | 3 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+daycare retrieve 4831f149-4068-44d0-9967-636b578c3593", "Daycare retrieval 4831f149-4068-44d0-9967-636b578c3593 saved: Pokemon dbd66012-0830-48ef-9502-2ad637ec020d to your party, slot 4, box [excerpt]"],
+        ["DecSage", "+daycare retrieve 4831f149-4068-44d0-9967-636b578c3593", "Daycare retrieval 4831f149-4068-44d0-9967-636b578c3593 saved: Pokemon dbd66012-0830-48ef-9502-2ad637ec020d to your party, slot 4, box [excerpt]"],
+        ["DecSage", "+daycare retrieve 757bb765-f13e-4cdb-a5b2-74af134daa8e", "Daycare retrieval 757bb765-f13e-4cdb-a5b2-74af134daa8e saved: Pokemon 76049845-de1e-4aa2-befa-942de4c31ad3 to your party, slot 5, box [excerpt]"],
+        ["DecSage", "+daycare retrieve 757bb765-f13e-4cdb-a5b2-74af134daa8e", "Daycare retrieval 757bb765-f13e-4cdb-a5b2-74af134daa8e saved: Pokemon 76049845-de1e-4aa2-befa-942de4c31ad3 to your party, slot 5, box [excerpt]"],
+        ["DecSage", "+trade cancel 5aea646f-fa93-48fa-b28e-a3234f1ad2ca", "Trade 5aea646f-fa93-48fa-b28e-a3234f1ad2ca: expired DecSage (#8) and DecIris (#9); expires 2026-12-19T06:34:41.783003+00:00 #8 offers [excerpt]"],
+        ["DecIris", "+market mine", "Character #8 closed the trade. Use +trade inspect 5aea646f-fa93-48fa-b28e-a3234f1ad2ca; +trade lists your offers and receipts. [excerpt]"],
+        ["DecSage", "+market buy 5e3b6339-712a-4f67-aef7-d2eba4c9020c", "Inspect the exact price and Pokemon first: +market inspect 5e3b6339-712a-4f67-aef7-d2eba4c9020c."],
+        ["DecSage", "+market inspect 5e3b6339-712a-4f67-aef7-d2eba4c9020c", "Listing 5e3b6339-712a-4f67-aef7-d2eba4c9020c: active Rattata (Rattata, level 5) [276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9], holding [excerpt]"],
+        ["DecSage", "+market buy 5e3b6339-712a-4f67-aef7-d2eba4c9020c", "Purchase d92656bf-bca7-4069-b5c0-b796f250d340 completed for 125 trainer money. Listing 5e3b6339-712a-4f67-aef7-d2eba4c9020c; both money [excerpt]"],
+        ["DecSage", "+market buy 5e3b6339-712a-4f67-aef7-d2eba4c9020c", "Purchase d92656bf-bca7-4069-b5c0-b796f250d340 completed for 125 trainer money. Listing 5e3b6339-712a-4f67-aef7-d2eba4c9020c; both money [excerpt]"],
+        ["DecSage", "+party", "Party Pokémon - 6/6 | 6 able to battle 1: Jolteon F Lv 65 [ELECTRIC] [LEAD] HP 166/166 OK Held: None 2: Electrode N Lv 65 [ELECTRIC] HP [excerpt]"],
+        ["DecSage", "+sheet", "DecSage - Trainer Card · Human - [Lv —] Profile Species: [Human] Morph: [Human] Sex: [Male] Faction: [None] Status: NON Type: Unknown [excerpt]"],
+        ["DecIris", "+market mine", "Marketplace (up to 30): 5e3b6339-712a-4f67-aef7-d2eba4c9020c: Rattata (Rattata), 125 trainer money; sold. +market inspect [excerpt]"],
+        ["DecIris", "+party", "Party Pokémon - 2/6 + Fusion | 1 able to battle 1: Pikachu ? Lv 30 [ELECTRIC] HP [----------] 0/64 FAINTED Held: None 2: Eevee ? Lv 30 [excerpt]"],
+        ["DecIris", "+sheet", "┌──────────────────────────────────────────────────────────┐ │DecIris [Lv 5]│ │ Trainer Card · Fusion │ [excerpt]"],
+        ["DecSage", "adventures", "Adventure Hall A staging room for solo expeditions. An Adventure Mission Board hangs here. Use +adventure/board to browse posted [excerpt]"],
+        ["DecSage", "+adventure/board", "Adventure Mission Board alpha_meadow - Alpha Meadow Survey (hunt/tutorial) Use +adventure/info <mission> to inspect or +adventure/take [excerpt]"],
+        ["DecSage", "+adventure/info alpha_meadow", "Alpha Meadow Survey Last night's flood washed out the meadow trail. Surveyor Mina needs to know whether small Pokemon have found dry [excerpt]"],
+        ["DecSage", "+adventure/take alpha_meadow", "Alpha Meadow Survey Meadow Entrance A strip of red cloth on the gatepost marks last night's high water. Mina has left a dry field [excerpt]"],
+        ["DecSage", "north", "You move north to Tall Grass Path. Alpha Meadow Survey Tall Grass Path Mud cakes the grass to the east, where the pond spilled its [excerpt]"],
+        ["DecSage", "+adventure/choose trainer", "Route chosen: Answer the surveyor's challenge. Battle started! Battle ID: 6 DecSage has entered battle! The Adventure encounter begins [excerpt]"],
+        ["DecSage", "+status", "DecSage vs Surveyor Mina Turn: 1 Field: Clear Side A: None Hazards: None Side B: None Hazards: None A1 Jolteon, level 65 HP: 166/166 [excerpt]"],
+        ["DecSage", "+concede yes", "Encounter resolved (loss). Continue the survey and return to the entrance. The battle has ended. You concede the battle."],
+        ["DecSage", "north", "You move north to Old Tree. Alpha Meadow Survey Old Tree The Old Tree's exposed roots form a dry ledge above the silt. Something has [excerpt]"],
+        ["DecSage", "+adventure/search", "You find fresh tracks beside a cache of dry seeds. The Rattata reached high ground. You sketch the prints for Mina. Go south twice to [excerpt]"],
+        ["DecSage", "south", "You move south to Tall Grass Path. Alpha Meadow Survey Tall Grass Path Mud cakes the grass to the east, where the pond spilled its [excerpt]"],
+        ["DecSage", "south", "You move south to Meadow Entrance. Adventure complete. Use +adventure/leave to return. First-clear reward: Potion x1. Alpha Meadow [excerpt]"],
+        ["DecSage", "+adventure/status", "Alpha Meadow Survey - Completed. Encounter result: loss. Use +adventure/leave to continue. You already claimed this mission's [excerpt]"],
+        ["DecSage", "+adventure/leave", "Adventure Hall A staging room for solo expeditions. An Adventure Mission Board hangs here. Use +adventure/board to browse posted [excerpt]"],
+        ["DecSage", "+adventure/claim", "No unclaimed Adventure rewards."],
+        ["DecSage", "+adventure/claim", "No unclaimed Adventure rewards."],
+        ["DecSage", "back", "Limbo [fixture room introduction omitted]"],
+        ["DecSage", "+inventory", "Your Inventory: Potion x1 - Restores 20 HP to one Pokemon."]
+      ],
+      "changes": [
+        {
+          "label": "before hatch",
+          "money": [
+            [8, 4252],
+            [9, 5000]
+          ],
+          "badges": [
+            {
+              "player_id": 8,
+              "claimed_at": "2026-12-19 06:12:28.775676+00:00",
+              "award_kind": "first_clear"
+            },
+            {
+              "player_id": 9,
+              "claimed_at": null,
+              "award_kind": ""
+            }
+          ],
+          "hp_pp_progress": [
+            {
+              "pk": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "species": "Jolteon",
+              "current_hp": 166,
+              "status": "",
+              "total_exp": 274711,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "species": "Rattata",
+              "current_hp": 18,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "species": "Necrozma-Dusk-Mane",
+              "current_hp": 157,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "species": "Electrode",
+              "current_hp": 159,
+              "status": "",
+              "total_exp": 274625,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "species": "Solgaleo",
+              "current_hp": 197,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "species": "Squirtle",
+              "current_hp": 11,
+              "status": "",
+              "total_exp": 1,
+              "level": 1,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": true,
+              "trainer_id": 2
+            },
+            {
+              "pk": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "bd572482-5616-4a04-8135-20495fbd8881",
+              "species": "Eevee",
+              "current_hp": 21,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "species": "Eevee",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "species": "Squirtle",
+              "current_hp": 20,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "species": "Pikachu",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            }
+          ],
+          "active_moves": [
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 11
+            },
+            {
+              "pokemon_id": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 1,
+              "move_id": 16,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "slot": 3,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 1,
+              "move_id": 67,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 2,
+              "move_id": 80,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 3,
+              "move_id": 64,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "slot": 4,
+              "move_id": 68,
+              "current_pp": 5
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 1,
+              "move_id": 26,
+              "current_pp": 12
+            },
+            {
+              "pokemon_id": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 1,
+              "move_id": 79,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 2,
+              "move_id": 77,
+              "current_pp": 10
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 3,
+              "move_id": 76,
+              "current_pp": 15
+            },
+            {
+              "pokemon_id": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "slot": 4,
+              "move_id": 75,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "slot": 1,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "slot": 2,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 1,
+              "move_id": 4,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 2,
+              "move_id": 5,
+              "current_pp": 40
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 3,
+              "move_id": 6,
+              "current_pp": 20
+            },
+            {
+              "pokemon_id": "bd572482-5616-4a04-8135-20495fbd8881",
+              "slot": 4,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 1,
+              "move_id": 3,
+              "current_pp": 25
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 2,
+              "move_id": 2,
+              "current_pp": 30
+            },
+            {
+              "pokemon_id": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "slot": 3,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            },
+            {
+              "pokemon_id": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "slot": 1,
+              "move_id": 1,
+              "current_pp": 35
+            }
+          ],
+          "transfers": [
+            {
+              "pk": "8215fc25-afd8-4ff6-97ae-6e051a6ebd2c",
+              "state": "completed",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:27:35.783132+00:00"
+            },
+            {
+              "pk": "5aea646f-fa93-48fa-b28e-a3234f1ad2ca",
+              "state": "pending",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:34:41.783003+00:00"
+            }
+          ],
+          "market": [
+            {
+              "pk": "5e3b6339-712a-4f67-aef7-d2eba4c9020c",
+              "state": "active",
+              "price": 125,
+              "purchase_id": null,
+              "owned_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "buyer_character_id": null,
+              "seller_character_id": 9
+            }
+          ],
+          "runs": [
+            {
+              "pk": 1,
+              "session_id": 1,
+              "player_id": 8,
+              "route_key": "wild",
+              "encounter_result": "capture",
+              "completed_at": null,
+              "reward_item": "",
+              "reward_amount": 0,
+              "reward_claimed_at": null
+            },
+            {
+              "pk": 2,
+              "session_id": 2,
+              "player_id": 9,
+              "route_key": "",
+              "encounter_result": "",
+              "completed_at": "2026-12-19 06:43:35.776110+00:00",
+              "reward_item": "Potion",
+              "reward_amount": 1,
+              "reward_claimed_at": null
+            }
+          ],
+          "placement_changes": {
+            "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9": [9, "party", 3, "Rattata", 5, 18, false]
+          }
+        },
+        {
+          "label": "hatched and retrieved",
+          "hp_pp_progress": [
+            {
+              "pk": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "species": "Jolteon",
+              "current_hp": 166,
+              "status": "",
+              "total_exp": 274711,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "species": "Rattata",
+              "current_hp": 18,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "species": "Necrozma-Dusk-Mane",
+              "current_hp": 157,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "species": "Electrode",
+              "current_hp": 159,
+              "status": "",
+              "total_exp": 274625,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "species": "Solgaleo",
+              "current_hp": 197,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "species": "Squirtle",
+              "current_hp": 11,
+              "status": "",
+              "total_exp": 1,
+              "level": 1,
+              "friendship": 100,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "bd572482-5616-4a04-8135-20495fbd8881",
+              "species": "Eevee",
+              "current_hp": 21,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "species": "Eevee",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "species": "Squirtle",
+              "current_hp": 20,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "species": "Pikachu",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            }
+          ],
+          "stays": [
+            {
+              "pk": "4831f149-4068-44d0-9967-636b578c3593",
+              "owned_id": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "state": "retrieved",
+              "fee": 100,
+              "active_cycle_id": null
+            },
+            {
+              "pk": "757bb765-f13e-4cdb-a5b2-74af134daa8e",
+              "owned_id": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "state": "retrieved",
+              "fee": 100,
+              "active_cycle_id": null
+            }
+          ],
+          "eggs": [
+            {
+              "pk": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "hatch_ready_at": "2026-12-19 07:03:20.232183+00:00",
+              "hatched_at": "2026-12-19 07:03:53.457714+00:00",
+              "hatch_owner_id": 8
+            }
+          ],
+          "placement_changes": {
+            "748857a1-2fe8-4928-804b-a6bfb89f7cd9": [8, "party", 3, "Squirtle", 1, 11, false],
+            "76049845-de1e-4aa2-befa-942de4c31ad3": [8, "party", 5, "Squirtle", 20, 49, false],
+            "dbd66012-0830-48ef-9502-2ad637ec020d": [8, "party", 4, "Squirtle", 20, 49, false]
+          }
+        },
+        {
+          "label": "before sale",
+          "transfers": [
+            {
+              "pk": "8215fc25-afd8-4ff6-97ae-6e051a6ebd2c",
+              "state": "completed",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:27:35.783132+00:00"
+            },
+            {
+              "pk": "5aea646f-fa93-48fa-b28e-a3234f1ad2ca",
+              "state": "expired",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:34:41.783003+00:00"
+            }
+          ]
+        },
+        {
+          "label": "after sale",
+          "money": [
+            [8, 4127],
+            [9, 5125]
+          ],
+          "hp_pp_progress": [
+            {
+              "pk": "1b5e7ae8-9332-45fd-97d5-d04242e91dee",
+              "species": "Jolteon",
+              "current_hp": 166,
+              "status": "",
+              "total_exp": 274711,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "species": "Rattata",
+              "current_hp": 18,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "2d3e79a1-ace7-4ec4-b555-2671d54ac35b",
+              "species": "Necrozma-Dusk-Mane",
+              "current_hp": 157,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "390b0d22-f325-422e-bf9f-2a916535ce5b",
+              "species": "Electrode",
+              "current_hp": 159,
+              "status": "",
+              "total_exp": 274625,
+              "level": 65,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "55b22751-4852-444d-bd7c-6e6a5b780a79",
+              "species": "Solgaleo",
+              "current_hp": 197,
+              "status": "",
+              "total_exp": 125000,
+              "level": 50,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 1
+            },
+            {
+              "pk": "748857a1-2fe8-4928-804b-a6bfb89f7cd9",
+              "species": "Squirtle",
+              "current_hp": 11,
+              "status": "",
+              "total_exp": 1,
+              "level": 1,
+              "friendship": 100,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "76049845-de1e-4aa2-befa-942de4c31ad3",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "bd572482-5616-4a04-8135-20495fbd8881",
+              "species": "Eevee",
+              "current_hp": 21,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "c149b1c6-ce74-4aba-9a27-f69f4805162b",
+              "species": "Eevee",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            },
+            {
+              "pk": "ce142d2f-c060-4899-9cbb-5ce2090bc010",
+              "species": "Squirtle",
+              "current_hp": 20,
+              "status": "",
+              "total_exp": 125,
+              "level": 5,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "dbd66012-0830-48ef-9502-2ad637ec020d",
+              "species": "Squirtle",
+              "current_hp": 49,
+              "status": "",
+              "total_exp": 8000,
+              "level": 20,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 2
+            },
+            {
+              "pk": "f6167d42-df15-43a1-a0cf-1ab0d2697c6d",
+              "species": "Pikachu",
+              "current_hp": 0,
+              "status": "",
+              "total_exp": 27000,
+              "level": 30,
+              "friendship": 70,
+              "held_item": "",
+              "is_egg": false,
+              "trainer_id": 3
+            }
+          ],
+          "transfers": [
+            {
+              "pk": "4caaa9b9-22c1-4974-8ac6-59d9ec4c2a02",
+              "state": "completed",
+              "purpose": "market",
+              "expires_at": "2026-12-19 07:19:06.265778+00:00"
+            },
+            {
+              "pk": "8215fc25-afd8-4ff6-97ae-6e051a6ebd2c",
+              "state": "completed",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:27:35.783132+00:00"
+            },
+            {
+              "pk": "5aea646f-fa93-48fa-b28e-a3234f1ad2ca",
+              "state": "expired",
+              "purpose": "trade",
+              "expires_at": "2026-12-19 06:34:41.783003+00:00"
+            }
+          ],
+          "market": [
+            {
+              "pk": "5e3b6339-712a-4f67-aef7-d2eba4c9020c",
+              "state": "sold",
+              "price": 125,
+              "purchase_id": "d92656bf-bca7-4069-b5c0-b796f250d340",
+              "owned_id": "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9",
+              "buyer_character_id": 8,
+              "seller_character_id": 9
+            }
+          ],
+          "placement_changes": {
+            "276ec33a-b8e6-43ea-8d01-ecb3b0e6d1f9": [8, "party", 6, "Rattata", 5, 18, false]
+          }
+        },
+        {
+          "label": "survey",
+          "runs": [
+            {
+              "pk": 1,
+              "session_id": 1,
+              "player_id": 8,
+              "route_key": "wild",
+              "encounter_result": "capture",
+              "completed_at": null,
+              "reward_item": "",
+              "reward_amount": 0,
+              "reward_claimed_at": null
+            },
+            {
+              "pk": 2,
+              "session_id": 2,
+              "player_id": 9,
+              "route_key": "",
+              "encounter_result": "",
+              "completed_at": "2026-12-19 06:43:35.776110+00:00",
+              "reward_item": "Potion",
+              "reward_amount": 1,
+              "reward_claimed_at": null
+            },
+            {
+              "pk": 3,
+              "session_id": 3,
+              "player_id": 8,
+              "route_key": "trainer",
+              "encounter_result": "loss",
+              "completed_at": "2026-12-19 07:04:31.454423+00:00",
+              "reward_item": "Potion",
+              "reward_amount": 1,
+              "reward_claimed_at": "2026-12-19 07:04:31.459423+00:00"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

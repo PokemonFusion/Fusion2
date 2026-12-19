@@ -262,6 +262,10 @@ PF2 is ready for a persistent closed beta with no known unresolved critical data
 
 # PF2 Closed Beta Gate
 
+The [December 19 review](../testing/december-beta-2026-12-19.md) maps each
+gate to evidence and unresolved target checks. Shared activation remains on hold.
+The December 15 freeze and December 31 target are unchanged.
+
 PF2 should not be declared closed beta until all of the following are true:
 
 - [ ] Player 1v1, doubles, wild, and NPC battles work without staff launch commands.
